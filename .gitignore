@@ -1,0 +1,29 @@
+# Dependencies
+node_modules/
+
+# Build & Release outputs
+dist/
+dist-electron/
+release/
+
+# Local environment & secrets
+.env
+.env.local
+.env.*.local
+*.key
+*.pem
+vault.json
+
+# SQLite databases & logs
+*.db
+*.db-wal
+*.db-shm
+*.sqlite
+*.log
+
+# OS & Editor artifacts
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+coverage/

@@ -1,0 +1,27 @@
+appId: com.studyforge.desktop
+productName: STUDYFORGE
+copyright: Copyright © 2026 STUDYFORGE
+directories:
+  output: release
+  buildResources: build
+files:
+  - dist/**/*
+  - dist-electron/**/*
+  - electron/db/migrations/**/*
+  - build/icon.png
+  - package.json
+asar: true
+win:
+  target:
+    - target: nsis
+      arch:
+        - x64
+  icon: build/icon.ico
+nsis:
+  oneClick: false
+  perMachine: false
+  allowToChangeInstallationDirectory: true
+  createDesktopShortcut: true
+  createStartMenuShortcut: true
+  shortcutName: STUDYFORGE
+  artifactName: STUDYFORGE-Setup-${version}.exe

@@ -18,10 +18,22 @@ export function maskApiKey(rawKey: string): string {
  * Decrypted keys never leave the Electron main process.
  */
 export class SecureKeyVault {
-  private readonly vaultPath: string;
+  private readonly baseDir: string;
+  private userId: string | null = null;
 
-  constructor(userDataDir: string) {
-    this.vaultPath = path.join(userDataDir, 'vault.json');
+  constructor(userDataDir: string, userId: string | null = null) {
+    this.baseDir = userDataDir;
+    this.userId = userId;
+  }
+
+  setUserScope(userId: string | null): void {
+    this.userId = userId;
+  }
+
+  private get vaultPath(): string {
+    if (!this.userId) return path.join(this.baseDir, 'vault.json');
+    const safe = this.userId.replace(/[^a-zA-Z0-9_-]/g, '_');
+    return path.join(this.baseDir, `vault-${safe}.json`);
   }
 
   isEncryptionAvailable(): boolean {

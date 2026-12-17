@@ -80,6 +80,22 @@ const api: StudyForgeApi = {
   saveApiKey: (provider, apiKey) => ipcRenderer.invoke('security:saveKey', { provider, apiKey }),
   deleteApiKey: (provider) => ipcRenderer.invoke('security:deleteKey', provider),
   exportCsv: (kind) => ipcRenderer.invoke('export:csv', kind),
+
+  switchUserWorkspace: (userId) => ipcRenderer.invoke('workspace:switchUser', userId),
+  inspectLegacyData: () => ipcRenderer.invoke('workspace:inspectLegacy'),
+  migrateLegacyDataToCurrentUser: () => ipcRenderer.invoke('workspace:migrateLegacy'),
+  dismissLegacyMigrationPrompt: () => ipcRenderer.invoke('workspace:dismissLegacy'),
+  syncGetOutbox: () => ipcRenderer.invoke('sync:getOutbox'),
+  syncAckOutbox: (items) => ipcRenderer.invoke('sync:ackOutbox', items),
+  syncApplyRemoteBatch: (records) => ipcRenderer.invoke('sync:applyRemoteBatch', records),
+  syncGetCursor: () => ipcRenderer.invoke('sync:getCursor'),
+  syncSetCursor: (cursor) => ipcRenderer.invoke('sync:setCursor', cursor),
+  syncQueueAllLocalForUpload: () => ipcRenderer.invoke('sync:queueAllLocal'),
+  onAuthDeepLink: (cb) => {
+    const listener = (_: Electron.IpcRendererEvent, url: string) => cb(url);
+    ipcRenderer.on('auth:deepLink', listener);
+    return () => ipcRenderer.removeListener('auth:deepLink', listener);
+  },
 };
 
 contextBridge.exposeInMainWorld('studyforge', api);

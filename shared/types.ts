@@ -360,3 +360,62 @@ export interface GlobalSearchResult {
   section: NavSection;
   subjectId?: number;
 }
+
+export type SyncTableName =
+  | 'subjects'
+  | 'topics'
+  | 'study_plans'
+  | 'study_sessions'
+  | 'revisions'
+  | 'exams'
+  | 'topic_notes'
+  | 'ai_conversations'
+  | 'ai_messages'
+  | 'quiz_sessions'
+  | 'quiz_questions'
+  | 'weekly_reports'
+  | 'app_settings';
+
+export interface SyncOutboxPayload {
+  tableName: SyncTableName;
+  syncId: string;
+  operation: 'upsert' | 'delete';
+  queuedAt: string;
+  updatedAt: string;
+  deletedAt: string | null;
+  data: Record<string, unknown> | null;
+}
+
+export interface SyncApplyResult {
+  applied: number;
+  skipped: number;
+}
+
+export interface LegacyMigrationSummary {
+  hasLegacyData: boolean;
+  alreadyMigrated: boolean;
+  subjectsCount: number;
+  topicsCount: number;
+  sessionsCount: number;
+  revisionsCount: number;
+  examsCount: number;
+  notesCount: number;
+}
+
+export interface AuthUserProfile {
+  id: string;
+  email: string;
+  fullName: string;
+  avatarUrl: string | null;
+  planTier: 'free' | 'pro' | 'team';
+  timezone: string;
+  emailConfirmed: boolean;
+  createdAt: string;
+}
+
+export interface SyncStatusState {
+  status: 'idle' | 'syncing' | 'synced' | 'offline' | 'error';
+  lastSyncedAt: string | null;
+  pendingCount: number;
+  errorMessage: string | null;
+}

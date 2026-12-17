@@ -1,5 +1,12 @@
 import { create } from 'zustand';
-import type { ActiveTimerState, AppSettings, NavSection } from '@shared/types';
+import type {
+  ActiveTimerState,
+  AppSettings,
+  AuthUserProfile,
+  LegacyMigrationSummary,
+  NavSection,
+  SyncStatusState,
+} from '@shared/types';
 
 export interface ToastItem {
   id: number;
@@ -11,6 +18,7 @@ interface AppStoreState {
   activeSection: NavSection;
   selectedSubjectId: number | null;
   searchOpen: boolean;
+  mobileNavOpen: boolean;
   activeTimer: ActiveTimerState | null;
   expiredModalOpen: boolean;
   overdueRevisionsCount: number;
@@ -18,9 +26,15 @@ interface AppStoreState {
   settings: AppSettings | null;
   dataVersion: number;
   toasts: ToastItem[];
+  authUser: AuthUserProfile | null;
+  authChecked: boolean;
+  passwordRecoveryOpen: boolean;
+  syncStatus: SyncStatusState;
+  legacyMigration: LegacyMigrationSummary | null;
 
   setSection: (section: NavSection, subjectId?: number | null) => void;
   setSearchOpen: (open: boolean) => void;
+  setMobileNavOpen: (open: boolean) => void;
   setActiveTimer: (timer: ActiveTimerState | null) => void;
   setExpiredModalOpen: (open: boolean) => void;
   setRevisionBadges: (overdue: number, dueToday: number) => void;
@@ -28,6 +42,11 @@ interface AppStoreState {
   bumpDataVersion: () => void;
   pushToast: (kind: ToastItem['kind'], message: string) => void;
   dismissToast: (id: number) => void;
+  setAuthUser: (user: AuthUserProfile | null) => void;
+  setAuthChecked: (checked: boolean) => void;
+  setPasswordRecoveryOpen: (open: boolean) => void;
+  setSyncStatus: (patch: Partial<SyncStatusState>) => void;
+  setLegacyMigration: (summary: LegacyMigrationSummary | null) => void;
 }
 
 let toastCounter = 1;
@@ -36,6 +55,7 @@ export const useAppStore = create<AppStoreState>((set) => ({
   activeSection: 'dashboard',
   selectedSubjectId: null,
   searchOpen: false,
+  mobileNavOpen: false,
   activeTimer: null,
   expiredModalOpen: false,
   overdueRevisionsCount: 0,
@@ -43,14 +63,26 @@ export const useAppStore = create<AppStoreState>((set) => ({
   settings: null,
   dataVersion: 0,
   toasts: [],
+  authUser: null,
+  authChecked: false,
+  passwordRecoveryOpen: false,
+  syncStatus: {
+    status: 'idle',
+    lastSyncedAt: null,
+    pendingCount: 0,
+    errorMessage: null,
+  },
+  legacyMigration: null,
 
   setSection: (section, subjectId) =>
     set((state) => ({
       activeSection: section,
       selectedSubjectId: subjectId !== undefined ? subjectId : state.selectedSubjectId,
+      mobileNavOpen: false,
     })),
 
   setSearchOpen: (open) => set({ searchOpen: open }),
+  setMobileNavOpen: (open) => set({ mobileNavOpen: open }),
   setActiveTimer: (timer) => set({ activeTimer: timer }),
   setExpiredModalOpen: (open) => set({ expiredModalOpen: open }),
   setRevisionBadges: (overdue, dueToday) =>
@@ -67,4 +99,10 @@ export const useAppStore = create<AppStoreState>((set) => ({
   },
 
   dismissToast: (id) => set((s) => ({ toasts: s.toasts.filter((t) => t.id !== id) })),
+  setAuthUser: (authUser) => set({ authUser }),
+  setAuthChecked: (authChecked) => set({ authChecked }),
+  setPasswordRecoveryOpen: (passwordRecoveryOpen) => set({ passwordRecoveryOpen }),
+  setSyncStatus: (patch) =>
+    set((s) => ({ syncStatus: { ...s.syncStatus, ...patch } })),
+  setLegacyMigration: (legacyMigration) => set({ legacyMigration }),
 }));

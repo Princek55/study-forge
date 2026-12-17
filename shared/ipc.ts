@@ -13,6 +13,7 @@ import type {
   ExplanationLanguage,
   GlobalSearchResult,
   HeatmapDay,
+  LegacyMigrationSummary,
   QuizSession,
   QuizQuestion,
   RecoverySuggestion,
@@ -20,6 +21,9 @@ import type {
   StudyPlanItem,
   Subject,
   SubjectWithStats,
+  SyncApplyResult,
+  SyncOutboxPayload,
+  SyncTableName,
   Topic,
   TopicNote,
   WeeklyReport,
@@ -154,4 +158,17 @@ export interface StudyForgeApi {
   saveApiKey: (provider: AiProviderType, apiKey: string) => Promise<ApiKeyStatus>;
   deleteApiKey: (provider: AiProviderType) => Promise<ApiKeyStatus>;
   exportCsv: (kind: 'topics' | 'revisions' | 'sessions') => Promise<{ saved: boolean; filePath?: string }>;
+
+  // Multi-user Workspace & Cloud Sync Local Bridge
+  switchUserWorkspace: (userId: string | null) => Promise<void>;
+  inspectLegacyData: () => Promise<LegacyMigrationSummary>;
+  migrateLegacyDataToCurrentUser: () => Promise<LegacyMigrationSummary>;
+  dismissLegacyMigrationPrompt: () => Promise<void>;
+  syncGetOutbox: () => Promise<SyncOutboxPayload[]>;
+  syncAckOutbox: (items: Array<{ tableName: SyncTableName; syncId: string; queuedAt: string }>) => Promise<void>;
+  syncApplyRemoteBatch: (records: SyncOutboxPayload[]) => Promise<SyncApplyResult>;
+  syncGetCursor: () => Promise<string | null>;
+  syncSetCursor: (cursor: string) => Promise<void>;
+  syncQueueAllLocalForUpload: () => Promise<number>;
+  onAuthDeepLink: (cb: (url: string) => void) => () => void;
 }

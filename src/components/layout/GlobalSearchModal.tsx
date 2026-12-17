@@ -54,7 +54,7 @@ export function GlobalSearchModal() {
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-start justify-center bg-black/65 pt-20 backdrop-blur-xs"
+      className="fixed inset-0 z-50 flex items-start justify-center bg-black/65 px-3 pt-14 backdrop-blur-xs md:pt-20"
       onClick={() => setSearchOpen(false)}
     >
       <div

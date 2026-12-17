@@ -17,7 +17,12 @@ import {
   timerStartSchema,
   topicInputSchema,
 } from '../../shared/schemas';
-import { AiProviderType } from '../../shared/types';
+import {
+  AiProviderType,
+  LegacyMigrationSummary,
+  SyncOutboxPayload,
+  SyncTableName,
+} from '../../shared/types';
 import { toLocalDateString } from '../../shared/dateUtils';
 import { SettingsRepository } from '../db/repositories/settingsRepo';
 import { StudyRepository } from '../db/repositories/studyRepo';
@@ -27,9 +32,10 @@ import { CsvExportService } from '../services/csvExportService';
 import { RecoveryAndExamPlanner } from '../services/recoveryPlanner';
 import { SecureKeyVault } from '../services/secureStorage';
 import { SpacedRepetitionService } from '../services/spacedRepetition';
+import { SyncLocalAdapter } from '../services/syncLocalAdapter';
 import { TimerService } from '../services/timerService';
 
-export interface HandlerServices {
+export interface WorkspaceServices {
   studyRepo: StudyRepository;
   settingsRepo: SettingsRepository;
   srs: SpacedRepetitionService;
@@ -39,120 +45,141 @@ export interface HandlerServices {
   csvExport: CsvExportService;
   vault: SecureKeyVault;
   aiService: AiService;
-  getWindow: () => BrowserWindow | null;
+  syncAdapter: SyncLocalAdapter;
 }
 
-export function registerIpcHandlers(services: HandlerServices): void {
+export interface HandlerRegistryDeps {
+  getWorkspace: () => WorkspaceServices;
+  getWindow: () => BrowserWindow | null;
+  switchUserWorkspace: (userId: string | null) => Promise<void>;
+  inspectLegacyData: () => Promise<LegacyMigrationSummary>;
+  migrateLegacyDataToCurrentUser: () => Promise<LegacyMigrationSummary>;
+  dismissLegacyMigrationPrompt: () => Promise<void>;
+}
+
+export function registerIpcHandlers(deps: HandlerRegistryDeps): void {
   const {
-    studyRepo,
-    settingsRepo,
-    srs,
-    timerService,
-    recoveryPlanner,
-    analytics,
-    csvExport,
-    vault,
-    aiService,
+    getWorkspace,
     getWindow,
-  } = services;
+    switchUserWorkspace,
+    inspectLegacyData,
+    migrateLegacyDataToCurrentUser,
+    dismissLegacyMigrationPrompt,
+  } = deps;
 
   // Dashboard & Search
-  ipcMain.handle('dashboard:summary', () => analytics.getDashboardSummary());
+  ipcMain.handle('dashboard:summary', () => getWorkspace().analytics.getDashboardSummary());
   ipcMain.handle('analytics:heatmap', (_, daysCount?: number) =>
-    analytics.getConsistencyHeatmap(typeof daysCount === 'number' && daysCount > 0 ? daysCount : 364)
+    getWorkspace().analytics.getConsistencyHeatmap(
+      typeof daysCount === 'number' && daysCount > 0 ? daysCount : 364
+    )
   );
   ipcMain.handle('analytics:dayInspector', (_, date: string) => {
     const validDate = dateStringSchema.parse(date);
-    return analytics.getDayInspectorDetail(validDate);
+    return getWorkspace().analytics.getDayInspectorDetail(validDate);
   });
   ipcMain.handle('search:global', (_, query: string) =>
-    studyRepo.globalSearch(z.string().max(120).parse(query))
+    getWorkspace().studyRepo.globalSearch(z.string().max(120).parse(query))
   );
 
   // Subjects & Topics
-  ipcMain.handle('subjects:list', () => studyRepo.listSubjectsWithStats());
+  ipcMain.handle('subjects:list', () => getWorkspace().studyRepo.listSubjectsWithStats());
   ipcMain.handle('subjects:upsert', (_, raw) =>
-    studyRepo.upsertSubject(subjectInputSchema.parse(raw))
+    getWorkspace().studyRepo.upsertSubject(subjectInputSchema.parse(raw))
   );
   ipcMain.handle('subjects:delete', (_, id: number) =>
-    studyRepo.deleteSubject(z.number().int().positive().parse(id))
+    getWorkspace().studyRepo.deleteSubject(z.number().int().positive().parse(id))
   );
 
-  ipcMain.handle('topics:list', (_, filters?: { subjectId?: number; status?: 'pending' | 'in_progress' | 'completed' }) =>
-    studyRepo.listTopics(filters)
+  ipcMain.handle(
+    'topics:list',
+    (_, filters?: { subjectId?: number; status?: 'pending' | 'in_progress' | 'completed' }) =>
+      getWorkspace().studyRepo.listTopics(filters)
   );
   ipcMain.handle('topics:upsert', (_, raw) => {
+    const ws = getWorkspace();
     const parsed = topicInputSchema.parse(raw);
-    const saved = studyRepo.upsertTopic(parsed);
+    const saved = ws.studyRepo.upsertTopic(parsed);
     if (saved.status === 'completed') {
-      srs.completeTopicAndScheduleRevisions(saved.id, toLocalDateString());
+      ws.srs.completeTopicAndScheduleRevisions(saved.id, toLocalDateString());
     }
     return saved;
   });
   ipcMain.handle('topics:complete', (_, topicId: number) =>
-    srs.completeTopicAndScheduleRevisions(z.number().int().positive().parse(topicId))
+    getWorkspace().srs.completeTopicAndScheduleRevisions(z.number().int().positive().parse(topicId))
   );
   ipcMain.handle('topics:reorder', (_, subjectId: number, orderedIds: number[]) =>
-    studyRepo.reorderTopics(
+    getWorkspace().studyRepo.reorderTopics(
       z.number().int().positive().parse(subjectId),
       z.array(z.number().int().positive()).parse(orderedIds)
     )
   );
   ipcMain.handle('topics:delete', (_, id: number) =>
-    studyRepo.deleteTopic(z.number().int().positive().parse(id))
+    getWorkspace().studyRepo.deleteTopic(z.number().int().positive().parse(id))
   );
 
   // Study Plans & Recovery
   ipcMain.handle('plans:list', (_, startDate: string, endDate: string) =>
-    studyRepo.listStudyPlansForRange(dateStringSchema.parse(startDate), dateStringSchema.parse(endDate))
+    getWorkspace().studyRepo.listStudyPlansForRange(
+      dateStringSchema.parse(startDate),
+      dateStringSchema.parse(endDate)
+    )
   );
   ipcMain.handle('plans:upsert', (_, raw) =>
-    studyRepo.upsertStudyPlan(studyPlanInputSchema.parse(raw))
+    getWorkspace().studyRepo.upsertStudyPlan(studyPlanInputSchema.parse(raw))
   );
   ipcMain.handle('plans:delete', (_, planId: number) =>
-    studyRepo.deleteStudyPlan(z.number().int().positive().parse(planId))
+    getWorkspace().studyRepo.deleteStudyPlan(z.number().int().positive().parse(planId))
   );
   ipcMain.handle('recovery:generate', () => {
-    const settings = settingsRepo.getAll();
-    return recoveryPlanner.generateRecoveryPlan(settings.dailyGoalMinutes);
+    const ws = getWorkspace();
+    const settings = ws.settingsRepo.getAll();
+    return ws.recoveryPlanner.generateRecoveryPlan(settings.dailyGoalMinutes);
   });
-  ipcMain.handle('recovery:apply', (_, items: Array<{ topicId: number; scheduledDate: string; plannedMinutes: number }>) => {
-    const parsed = z
-      .array(
-        z.object({
-          topicId: z.number().int().positive(),
-          scheduledDate: dateStringSchema,
-          plannedMinutes: z.number().int().min(5).max(720),
-        })
-      )
-      .parse(items);
-    for (const item of parsed) {
-      studyRepo.upsertStudyPlan({
-        topicId: item.topicId,
-        scheduledDate: item.scheduledDate,
-        plannedMinutes: item.plannedMinutes,
-        notes: 'Recovered from missed schedule',
-      });
+  ipcMain.handle(
+    'recovery:apply',
+    (_, items: Array<{ topicId: number; scheduledDate: string; plannedMinutes: number }>) => {
+      const ws = getWorkspace();
+      const parsed = z
+        .array(
+          z.object({
+            topicId: z.number().int().positive(),
+            scheduledDate: dateStringSchema,
+            plannedMinutes: z.number().int().min(5).max(720),
+          })
+        )
+        .parse(items);
+      for (const item of parsed) {
+        ws.studyRepo.upsertStudyPlan({
+          topicId: item.topicId,
+          scheduledDate: item.scheduledDate,
+          plannedMinutes: item.plannedMinutes,
+          notes: 'Recovered from missed schedule',
+        });
+      }
     }
-  });
+  );
 
   // Smart Study Timer & Pomodoro
-  ipcMain.handle('timer:getState', () => timerService.getState());
-  ipcMain.handle('timer:start', (_, raw) => timerService.startTimer(timerStartSchema.parse(raw)));
-  ipcMain.handle('timer:pause', () => timerService.pauseTimer());
-  ipcMain.handle('timer:resume', () => timerService.resumeTimer());
+  ipcMain.handle('timer:getState', () => getWorkspace().timerService.getState());
+  ipcMain.handle('timer:start', (_, raw) =>
+    getWorkspace().timerService.startTimer(timerStartSchema.parse(raw))
+  );
+  ipcMain.handle('timer:pause', () => getWorkspace().timerService.pauseTimer());
+  ipcMain.handle('timer:resume', () => getWorkspace().timerService.resumeTimer());
   ipcMain.handle('timer:extend', (_, raw) => {
     const { additionalMinutes } = timerExtendSchema.parse(raw);
-    return timerService.extendTimer(additionalMinutes);
+    return getWorkspace().timerService.extendTimer(additionalMinutes);
   });
-  ipcMain.handle('timer:advancePomodoro', () => timerService.advancePomodoroPhase());
-  ipcMain.handle('timer:completeTopic', () => timerService.completeTopicAndReset());
-  ipcMain.handle('timer:stop', () => timerService.stopAndReset());
-  ipcMain.handle('timer:logFocusAudio', (_, durationSeconds: number, topicId: number | null) => {
+  ipcMain.handle('timer:advancePomodoro', () => getWorkspace().timerService.advancePomodoroPhase());
+  ipcMain.handle('timer:completeTopic', () => getWorkspace().timerService.completeTopicAndReset());
+  ipcMain.handle('timer:stop', () => getWorkspace().timerService.stopAndReset());
+  ipcMain.handle('timer:logFocusAudioSession', (_, durationSeconds: number, topicId: number | null) => {
+    const ws = getWorkspace();
     const sec = z.number().int().min(1).max(43200).parse(durationSeconds);
-    const topic = topicId ? studyRepo.getTopicById(topicId) : null;
+    const topic = topicId ? ws.studyRepo.getTopicById(topicId) : null;
     const now = new Date().toISOString();
-    studyRepo.recordStudySession({
+    ws.studyRepo.recordStudySession({
       topicId: topic?.id ?? null,
       subjectId: topic?.subjectId ?? null,
       sessionType: 'focus_45hz',
@@ -164,78 +191,95 @@ export function registerIpcHandlers(services: HandlerServices): void {
   });
 
   // Spaced Repetition
-  ipcMain.handle('revisions:list', () => srs.listRevisions());
+  ipcMain.handle('revisions:list', () => getWorkspace().srs.listRevisions());
   ipcMain.handle('revisions:complete', (_, raw) => {
     const parsed = revisionCompleteSchema.parse(raw);
-    return srs.completeRevision(parsed.revisionId, parsed.confidenceRating);
+    return getWorkspace().srs.completeRevision(parsed.revisionId, parsed.confidenceRating);
   });
   ipcMain.handle('revisions:reschedule', (_, raw) => {
     const parsed = revisionRescheduleSchema.parse(raw);
-    return srs.rescheduleRevision(parsed.revisionId, parsed.newDate, parsed.shiftSubsequent);
+    return getWorkspace().srs.rescheduleRevision(
+      parsed.revisionId,
+      parsed.newDate,
+      parsed.shiftSubsequent
+    );
   });
 
   // Exams
-  ipcMain.handle('exams:list', () => studyRepo.listExams());
-  ipcMain.handle('exams:upsert', (_, raw) => studyRepo.upsertExam(examInputSchema.parse(raw)));
-  ipcMain.handle('exams:delete', (_, id: number) =>
-    studyRepo.deleteExam(z.number().int().positive().parse(id))
+  ipcMain.handle('exams:list', () => getWorkspace().studyRepo.listExams());
+  ipcMain.handle('exams:upsert', (_, raw) =>
+    getWorkspace().studyRepo.upsertExam(examInputSchema.parse(raw))
   );
-  ipcMain.handle('exams:prioritizedTopics', () => recoveryPlanner.getExamPrioritizedTopics());
+  ipcMain.handle('exams:delete', (_, id: number) =>
+    getWorkspace().studyRepo.deleteExam(z.number().int().positive().parse(id))
+  );
+  ipcMain.handle('exams:prioritizedTopics', () =>
+    getWorkspace().recoveryPlanner.getExamPrioritizedTopics()
+  );
   ipcMain.handle('exams:prepPlan', (_, examId: number) =>
-    recoveryPlanner.generatePreExamRevisionPlan(z.number().int().positive().parse(examId))
+    getWorkspace().recoveryPlanner.generatePreExamRevisionPlan(z.number().int().positive().parse(examId))
   );
 
   // AI Assistant & Notes
-  ipcMain.handle('ai:listConversations', () => aiService.listConversations());
+  ipcMain.handle('ai:listConversations', () => getWorkspace().aiService.listConversations());
   ipcMain.handle('ai:listMessages', (_, conversationId: number) =>
-    aiService.listMessages(z.number().int().positive().parse(conversationId))
+    getWorkspace().aiService.listMessages(z.number().int().positive().parse(conversationId))
   );
   ipcMain.handle('ai:deleteConversation', (_, conversationId: number) =>
-    aiService.deleteConversation(z.number().int().positive().parse(conversationId))
+    getWorkspace().aiService.deleteConversation(z.number().int().positive().parse(conversationId))
   );
   ipcMain.handle('ai:sendMessage', (_, raw) =>
-    aiService.sendAssistantMessage(aiChatInputSchema.parse(raw))
+    getWorkspace().aiService.sendAssistantMessage(aiChatInputSchema.parse(raw))
   );
   ipcMain.handle('ai:listNotes', (_, subjectId?: number) =>
-    studyRepo.listTopicNotes(subjectId !== undefined ? z.number().int().positive().parse(subjectId) : undefined)
+    getWorkspace().studyRepo.listTopicNotes(
+      subjectId !== undefined ? z.number().int().positive().parse(subjectId) : undefined
+    )
   );
   ipcMain.handle('ai:deleteNote', (_, id: number) =>
-    studyRepo.deleteTopicNote(z.number().int().positive().parse(id))
+    getWorkspace().studyRepo.deleteTopicNote(z.number().int().positive().parse(id))
   );
-  ipcMain.handle('ai:testConnection', () => aiService.testConnection());
+  ipcMain.handle('ai:testConnection', () => getWorkspace().aiService.testConnection());
 
   // Active Recall
   ipcMain.handle('quiz:generate', (_, raw) =>
-    aiService.generateQuizSession(quizGenerateSchema.parse(raw))
+    getWorkspace().aiService.generateQuizSession(quizGenerateSchema.parse(raw))
   );
   ipcMain.handle('quiz:answer', (_, raw) =>
-    aiService.submitQuizAnswer(quizAnswerSchema.parse(raw))
+    getWorkspace().aiService.submitQuizAnswer(quizAnswerSchema.parse(raw))
   );
-  ipcMain.handle('quiz:listSessions', () => aiService.listQuizSessions());
+  ipcMain.handle('quiz:listSessions', () => getWorkspace().aiService.listQuizSessions());
   ipcMain.handle('quiz:getSession', (_, id: number) =>
-    aiService.getQuizSession(z.number().int().positive().parse(id))
+    getWorkspace().aiService.getQuizSession(z.number().int().positive().parse(id))
   );
 
   // Weekly Reports
   ipcMain.handle('reports:generate', (_, referenceDate?: string) =>
-    aiService.generateWeeklyReport(referenceDate ? dateStringSchema.parse(referenceDate) : undefined)
+    getWorkspace().aiService.generateWeeklyReport(
+      referenceDate ? dateStringSchema.parse(referenceDate) : undefined
+    )
   );
-  ipcMain.handle('reports:list', () => aiService.listWeeklyReports());
+  ipcMain.handle('reports:list', () => getWorkspace().aiService.listWeeklyReports());
 
   // Settings & Security
-  ipcMain.handle('settings:get', () => settingsRepo.getAll());
-  ipcMain.handle('settings:update', (_, raw) => settingsRepo.update(settingsUpdateSchema.parse(raw)));
-  ipcMain.handle('security:keyStatuses', () => vault.getAllKeyStatuses());
+  ipcMain.handle('settings:get', () => getWorkspace().settingsRepo.getAll());
+  ipcMain.handle('settings:update', (_, raw) =>
+    getWorkspace().settingsRepo.update(settingsUpdateSchema.parse(raw))
+  );
+  ipcMain.handle('security:keyStatuses', () => getWorkspace().vault.getAllKeyStatuses());
   ipcMain.handle('security:saveKey', (_, raw) => {
     const parsed = aiKeySaveSchema.parse(raw);
-    return vault.setApiKey(parsed.provider, parsed.apiKey);
+    return getWorkspace().vault.setApiKey(parsed.provider, parsed.apiKey);
   });
   ipcMain.handle('security:deleteKey', (_, provider: AiProviderType) =>
-    vault.deleteApiKey(z.enum(['gemini', 'openai', 'anthropic', 'custom']).parse(provider))
+    getWorkspace().vault.deleteApiKey(
+      z.enum(['gemini', 'openai', 'anthropic', 'custom']).parse(provider)
+    )
   );
 
   // CSV Export
   ipcMain.handle('export:csv', async (_, kind: 'topics' | 'revisions' | 'sessions') => {
+    const ws = getWorkspace();
     const validKind = z.enum(['topics', 'revisions', 'sessions']).parse(kind);
     const win = getWindow();
     const defaultName = `studyforge-${validKind}-${toLocalDateString()}.csv`;
@@ -254,12 +298,37 @@ export function registerIpcHandlers(services: HandlerServices): void {
 
     const csvContent =
       validKind === 'topics'
-        ? csvExport.exportTopicsCsv()
+        ? ws.csvExport.exportTopicsCsv()
         : validKind === 'revisions'
-        ? csvExport.exportRevisionsCsv()
-        : csvExport.exportStudySessionsCsv();
+        ? ws.csvExport.exportRevisionsCsv()
+        : ws.csvExport.exportStudySessionsCsv();
 
     fs.writeFileSync(result.filePath, csvContent, 'utf8');
     return { saved: true, filePath: result.filePath };
   });
+
+  // Multi-user Workspace & Cloud Sync
+  ipcMain.handle('workspace:switchUser', (_, userId: string | null) =>
+    switchUserWorkspace(userId ? z.string().min(1).max(128).parse(userId) : null)
+  );
+  ipcMain.handle('workspace:inspectLegacy', () => inspectLegacyData());
+  ipcMain.handle('workspace:migrateLegacy', () => migrateLegacyDataToCurrentUser());
+  ipcMain.handle('workspace:dismissLegacy', () => dismissLegacyMigrationPrompt());
+
+  ipcMain.handle('sync:getOutbox', () => getWorkspace().syncAdapter.getOutboxPayloads());
+  ipcMain.handle(
+    'sync:ackOutbox',
+    (_, items: Array<{ tableName: SyncTableName; syncId: string; queuedAt: string }>) =>
+      getWorkspace().syncAdapter.ackOutbox(items)
+  );
+  ipcMain.handle('sync:applyRemoteBatch', (_, records: SyncOutboxPayload[]) =>
+    getWorkspace().syncAdapter.applyRemoteBatch(records)
+  );
+  ipcMain.handle('sync:getCursor', () => getWorkspace().syncAdapter.getCursor());
+  ipcMain.handle('sync:setCursor', (_, cursor: string) =>
+    getWorkspace().syncAdapter.setCursor(z.string().min(1).parse(cursor))
+  );
+  ipcMain.handle('sync:queueAllLocal', () =>
+    getWorkspace().syncAdapter.queueAllLocalForUpload()
+  );
 }

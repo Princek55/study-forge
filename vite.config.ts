@@ -10,6 +10,9 @@ export default defineConfig({
     alias: {
       '@': path.resolve(__dirname, 'src'),
       '@shared': path.resolve(__dirname, 'shared'),
+      'node:sqlite': path.resolve(__dirname, 'src/mobile/shims/nodeSqlite.ts'),
+      'node:fs': path.resolve(__dirname, 'src/mobile/shims/nodeEmpty.ts'),
+      'node:path': path.resolve(__dirname, 'src/mobile/shims/nodeEmpty.ts'),
     },
   },
   build: {

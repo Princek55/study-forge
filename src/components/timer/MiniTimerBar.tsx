@@ -25,10 +25,10 @@ export function MiniTimerBar() {
   };
 
   return (
-    <div className="flex items-center justify-between border-b border-[#23293B] bg-[#141824] px-6 py-2">
-      <div className="flex items-center gap-3">
+    <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#23293B] bg-[#141824] px-3.5 py-2 md:px-6">
+      <div className="flex min-w-0 items-center gap-2 md:gap-3">
         <span
-          className={`h-2 w-2 rounded-full ${
+          className={`h-2 w-2 shrink-0 rounded-full ${
             activeTimer.status === 'running'
               ? 'animate-pulse bg-emerald-400'
               : activeTimer.status === 'expired'
@@ -36,14 +36,14 @@ export function MiniTimerBar() {
               : 'bg-amber-400'
           }`}
         />
-        <span className="text-xs font-medium text-white">{activeTimer.topicTitle}</span>
-        <span className="text-xs text-[#7E879F]">· {activeTimer.subjectName}</span>
-        <span className="rounded border border-[#2B3348] bg-[#10131C] px-2 py-0.5 text-[10px] uppercase text-[#93C5FD]">
+        <span className="truncate text-xs font-medium text-white">{activeTimer.topicTitle}</span>
+        <span className="hidden text-xs text-[#7E879F] sm:inline">· {activeTimer.subjectName}</span>
+        <span className="hidden rounded border border-[#2B3348] bg-[#10131C] px-2 py-0.5 text-[10px] uppercase text-[#93C5FD] sm:inline">
           {activeTimer.mode === 'pomodoro' ? `Pomodoro (${activeTimer.pomodoroPhase.replace('_', ' ')})` : 'Topic Timer'}
         </span>
       </div>
 
-      <div className="flex items-center gap-3">
+      <div className="flex items-center gap-2 md:gap-3">
         <span className="font-mono-timer text-sm font-semibold text-white">
           {formatSecondsClock(activeTimer.remainingSeconds)}
         </span>

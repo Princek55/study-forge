@@ -1,10 +1,13 @@
+import fs from 'node:fs';
 import path from 'node:path';
-import { app, BrowserWindow, Menu } from 'electron';
+import type { DatabaseSync } from 'node:sqlite';
+import { app, BrowserWindow, Menu, shell } from 'electron';
+import type { LegacyMigrationSummary } from '../shared/types';
 import { openDatabase } from './db/connection';
 import { runMigrations } from './db/migrator';
 import { SettingsRepository } from './db/repositories/settingsRepo';
 import { StudyRepository } from './db/repositories/studyRepo';
-import { registerIpcHandlers } from './ipc/registerHandlers';
+import { registerIpcHandlers, type WorkspaceServices } from './ipc/registerHandlers';
 import { AiService } from './services/aiService';
 import { AnalyticsService } from './services/analyticsService';
 import { CsvExportService } from './services/csvExportService';
@@ -12,11 +15,24 @@ import { NotificationService } from './services/notificationService';
 import { RecoveryAndExamPlanner } from './services/recoveryPlanner';
 import { SecureKeyVault } from './services/secureStorage';
 import { SpacedRepetitionService } from './services/spacedRepetition';
+import {
+  inspectDatabaseData,
+  migrateLegacyDatabaseIntoUserDb,
+  SyncLocalAdapter,
+} from './services/syncLocalAdapter';
 import { TimerService } from './services/timerService';
+
+interface ActiveWorkspace extends WorkspaceServices {
+  db: DatabaseSync;
+  notifications: NotificationService;
+  userId: string | null;
+}
 
 let mainWindow: BrowserWindow | null = null;
 let timerInterval: NodeJS.Timeout | null = null;
 let reminderInterval: NodeJS.Timeout | null = null;
+let activeWorkspace: ActiveWorkspace | null = null;
+let dataDir = '';
 
 function resolveIconPath(): string {
   const candidates = [
@@ -25,6 +41,123 @@ function resolveIconPath(): string {
     path.join(process.resourcesPath ?? '', 'icon.png'),
   ];
   return candidates[0];
+}
+
+function getUserDbPath(userId: string | null): string {
+  if (!userId) return ':memory:';
+  const safe = userId.replace(/[^a-zA-Z0-9_-]/g, '_');
+  return path.join(dataDir, 'users', `studyforge-${safe}.db`);
+}
+
+function createWorkspace(userId: string | null): ActiveWorkspace {
+  const dbPath = getUserDbPath(userId);
+  const db = openDatabase(dbPath);
+  runMigrations(db);
+
+  const settingsRepo = new SettingsRepository(db);
+  const studyRepo = new StudyRepository(db);
+  const srs = new SpacedRepetitionService(db);
+  const timerService = new TimerService(db, studyRepo, settingsRepo, srs);
+  const recoveryPlanner = new RecoveryAndExamPlanner(studyRepo);
+  const analytics = new AnalyticsService(db, studyRepo, settingsRepo, srs);
+  const csvExport = new CsvExportService(db, studyRepo, srs);
+  const vault = new SecureKeyVault(dataDir, userId);
+  const aiService = new AiService(db, vault, settingsRepo, studyRepo, srs, analytics);
+  const notifications = new NotificationService(settingsRepo, srs, studyRepo);
+  const syncAdapter = new SyncLocalAdapter(db);
+
+  timerService.restoreOnStartup();
+
+  return {
+    db,
+    userId,
+    studyRepo,
+    settingsRepo,
+    srs,
+    timerService,
+    recoveryPlanner,
+    analytics,
+    csvExport,
+    vault,
+    aiService,
+    notifications,
+    syncAdapter,
+  };
+}
+
+async function switchUserWorkspace(userId: string | null): Promise<void> {
+  if (activeWorkspace && activeWorkspace.userId === userId) {
+    return;
+  }
+
+  if (activeWorkspace) {
+    try {
+      const current = activeWorkspace.timerService.getState();
+      if (current.status === 'running') {
+        activeWorkspace.timerService.pauseTimer();
+      }
+      activeWorkspace.db.close();
+    } catch {
+      // ignore close errors on switch
+    }
+  }
+
+  activeWorkspace = createWorkspace(userId);
+  if (mainWindow && !mainWindow.isDestroyed()) {
+    mainWindow.webContents.send('timer:update', activeWorkspace.timerService.getState());
+  }
+}
+
+async function inspectLegacyData(): Promise<LegacyMigrationSummary> {
+  const legacyPath = path.join(dataDir, 'studyforge.db');
+  if (!fs.existsSync(legacyPath)) {
+    return {
+      hasLegacyData: false,
+      alreadyMigrated: false,
+      subjectsCount: 0,
+      topicsCount: 0,
+      sessionsCount: 0,
+      revisionsCount: 0,
+      examsCount: 0,
+      notesCount: 0,
+    };
+  }
+  const legacyDb = openDatabase(legacyPath);
+  try {
+    runMigrations(legacyDb);
+    return inspectDatabaseData(legacyDb);
+  } finally {
+    legacyDb.close();
+  }
+}
+
+async function migrateLegacyDataToCurrentUser(): Promise<LegacyMigrationSummary> {
+  if (!activeWorkspace || !activeWorkspace.userId) {
+    throw new Error('Sign in before migrating local data.');
+  }
+  const legacyPath = path.join(dataDir, 'studyforge.db');
+  if (!fs.existsSync(legacyPath)) {
+    return inspectLegacyData();
+  }
+  const legacyDb = openDatabase(legacyPath);
+  try {
+    runMigrations(legacyDb);
+    return migrateLegacyDatabaseIntoUserDb(legacyDb, activeWorkspace.db);
+  } finally {
+    legacyDb.close();
+  }
+}
+
+async function dismissLegacyMigrationPrompt(): Promise<void> {
+  const legacyPath = path.join(dataDir, 'studyforge.db');
+  if (!fs.existsSync(legacyPath)) return;
+  const legacyDb = openDatabase(legacyPath);
+  try {
+    runMigrations(legacyDb);
+    new SyncLocalAdapter(legacyDb).setStateValue('legacy_migrated', '1');
+  } finally {
+    legacyDb.close();
+  }
 }
 
 function createWindow(): BrowserWindow {
@@ -47,6 +180,15 @@ function createWindow(): BrowserWindow {
     },
   });
 
+  // Open OAuth / external links cleanly in default browser when requested
+  win.webContents.setWindowOpenHandler(({ url }) => {
+    if (url.startsWith('https://') || url.startsWith('http://')) {
+      void shell.openExternal(url);
+      return { action: 'deny' };
+    }
+    return { action: 'allow' };
+  });
+
   const devUrl = process.env.VITE_DEV_SERVER_URL;
   if (devUrl && !app.isPackaged) {
     win.loadURL(devUrl);
@@ -64,53 +206,72 @@ function createWindow(): BrowserWindow {
 
 app.setAppUserModelId('com.studyforge.desktop');
 
+// Register custom protocol for desktop OAuth & email verification deep links
+if (process.defaultApp) {
+  if (process.argv.length >= 2) {
+    app.setAsDefaultProtocolClient('studyforge', process.execPath, [path.resolve(process.argv[1])]);
+  }
+} else {
+  app.setAsDefaultProtocolClient('studyforge');
+}
+
+const gotSingleLock = app.requestSingleInstanceLock();
+if (!gotSingleLock) {
+  app.quit();
+} else {
+  app.on('second-instance', (_event, argv) => {
+    const deepUrl = argv.find((arg) => arg.startsWith('studyforge://'));
+    if (mainWindow) {
+      if (mainWindow.isMinimized()) mainWindow.restore();
+      mainWindow.focus();
+      if (deepUrl) {
+        mainWindow.webContents.send('auth:deepLink', deepUrl);
+      }
+    }
+  });
+}
+
 app.whenReady().then(() => {
-  const dataDir = process.env.STUDYFORGE_DATA_DIR?.trim() || app.getPath('userData');
-  const dbPath = path.join(dataDir, 'studyforge.db');
-  const db = openDatabase(dbPath);
-  runMigrations(db);
-
-  const settingsRepo = new SettingsRepository(db);
-  const studyRepo = new StudyRepository(db);
-  const srs = new SpacedRepetitionService(db);
-  const timerService = new TimerService(db, studyRepo, settingsRepo, srs);
-  const recoveryPlanner = new RecoveryAndExamPlanner(studyRepo);
-  const analytics = new AnalyticsService(db, studyRepo, settingsRepo, srs);
-  const csvExport = new CsvExportService(db, studyRepo, srs);
-  const vault = new SecureKeyVault(dataDir);
-  const aiService = new AiService(db, vault, settingsRepo, studyRepo, srs, analytics);
-  const notifications = new NotificationService(settingsRepo, srs, studyRepo);
-
-  // Restore persisted timer cleanly on startup
-  timerService.restoreOnStartup();
+  dataDir = process.env.STUDYFORGE_DATA_DIR?.trim() || app.getPath('userData');
+  activeWorkspace = createWorkspace(null);
 
   registerIpcHandlers({
-    studyRepo,
-    settingsRepo,
-    srs,
-    timerService,
-    recoveryPlanner,
-    analytics,
-    csvExport,
-    vault,
-    aiService,
+    getWorkspace: () => {
+      if (!activeWorkspace) {
+        activeWorkspace = createWorkspace(null);
+      }
+      return activeWorkspace;
+    },
     getWindow: () => mainWindow,
+    switchUserWorkspace,
+    inspectLegacyData,
+    migrateLegacyDataToCurrentUser,
+    dismissLegacyMigrationPrompt,
   });
 
   mainWindow = createWindow();
+  const initialDeepUrl = process.argv.find((arg) => arg.startsWith('studyforge://'));
+  if (initialDeepUrl) {
+    mainWindow.webContents.once('did-finish-load', () => {
+      mainWindow?.webContents.send('auth:deepLink', initialDeepUrl);
+    });
+  }
 
-  // Check overdue/due revisions and upcoming exams after startup
   setTimeout(() => {
-    notifications.checkAndNotifyDueItems();
+    if (activeWorkspace?.userId) {
+      activeWorkspace.notifications.checkAndNotifyDueItems();
+    }
   }, 2500);
 
   reminderInterval = setInterval(() => {
-    notifications.checkAndNotifyDueItems();
+    if (activeWorkspace?.userId) {
+      activeWorkspace.notifications.checkAndNotifyDueItems();
+    }
   }, 30 * 60 * 1000);
 
-  // 1-second timer loop persisted in SQLite
   timerInterval = setInterval(() => {
-    const { state, justExpired } = timerService.tick(1);
+    if (!activeWorkspace) return;
+    const { state, justExpired } = activeWorkspace.timerService.tick(1);
     if (mainWindow && !mainWindow.isDestroyed()) {
       if (state.status === 'running' || justExpired) {
         mainWindow.webContents.send('timer:update', state);
@@ -121,19 +282,21 @@ app.whenReady().then(() => {
           state.mode === 'pomodoro'
             ? `${state.pomodoroPhase.replace('_', ' ')} finished (${state.topicTitle})`
             : `Study timer finished for "${state.topicTitle}"`;
-        notifications.sendDesktopNotification('STUDYFORGE — Timer Complete', label);
+        activeWorkspace.notifications.sendDesktopNotification('STUDYFORGE — Timer Complete', label);
       }
     }
   }, 1000);
 
   app.on('before-quit', () => {
-    const current = timerService.getState();
-    if (current.status === 'running') {
-      timerService.pauseTimer();
+    if (activeWorkspace) {
+      const current = activeWorkspace.timerService.getState();
+      if (current.status === 'running') {
+        activeWorkspace.timerService.pauseTimer();
+      }
+      activeWorkspace.db.close();
     }
     if (timerInterval) clearInterval(timerInterval);
     if (reminderInterval) clearInterval(reminderInterval);
-    db.close();
   });
 
   app.on('activate', () => {

@@ -12,7 +12,11 @@ release/
 .env.*.local
 *.key
 *.pem
+*.keystore
 vault.json
+android/local.properties
+android/.gradle/
+android/app/build/
 
 # SQLite databases & logs
 *.db
@@ -27,3 +31,7 @@ Thumbs.db
 .vscode/
 .idea/
 coverage/
+
+# Android local build caches
+android/.kotlin/
+android/.idea/

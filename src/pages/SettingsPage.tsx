@@ -1,7 +1,19 @@
 import { useEffect, useState } from 'react';
-import { Check, Download, KeyRound, ShieldCheck, Trash2 } from 'lucide-react';
+import {
+  Check,
+  Cloud,
+  Download,
+  KeyRound,
+  LogOut,
+  RefreshCw,
+  ShieldCheck,
+  Trash2,
+  UserCircle2,
+} from 'lucide-react';
 import type { AiProviderType, ApiKeyStatus, AppSettings, ExplanationLanguage } from '@shared/types';
 import { Card } from '@/components/common/CommonUi';
+import { cloudSync } from '@/services/cloudSyncService';
+import { getSupabaseClient } from '@/services/supabaseClient';
 import { useAppStore } from '@/stores/useAppStore';
 
 const PROVIDER_MODELS: Record<AiProviderType, string> = {
@@ -12,11 +24,25 @@ const PROVIDER_MODELS: Record<AiProviderType, string> = {
 };
 
 export function SettingsPage() {
-  const { setSettings: setStoreSettings, pushToast } = useAppStore();
+  const {
+    setSettings: setStoreSettings,
+    pushToast,
+    authUser,
+    setAuthUser,
+    syncStatus,
+    setPasswordRecoveryOpen,
+  } = useAppStore();
   const [form, setForm] = useState<AppSettings | null>(null);
   const [keyStatuses, setKeyStatuses] = useState<ApiKeyStatus[]>([]);
   const [apiKeyInput, setApiKeyInput] = useState('');
   const [testingAi, setTestingAi] = useState(false);
+  const [profileName, setProfileName] = useState(authUser?.fullName ?? '');
+  const [savingProfile, setSavingProfile] = useState(false);
+  const [loggingOut, setLoggingOut] = useState(false);
+
+  useEffect(() => {
+    setProfileName(authUser?.fullName ?? '');
+  }, [authUser?.fullName]);
 
   const loadAll = async () => {
     const [s, keys] = await Promise.all([
@@ -48,13 +74,19 @@ export function SettingsPage() {
     }
   };
 
+  const isDesktopElectron =
+    typeof navigator !== 'undefined' && navigator.userAgent.includes('Electron');
+  const vaultLabel = isDesktopElectron
+    ? 'Windows DPAPI (Electron safeStorage)'
+    : 'Android Encrypted Storage (WebCrypto AES-GCM)';
+
   const handleSaveKey = async () => {
     if (!apiKeyInput.trim()) return;
     try {
       await window.studyforge.saveApiKey(form.aiProvider, apiKeyInput.trim());
       setApiKeyInput('');
       await loadAll();
-      pushToast('success', `API key encrypted and stored via Windows DPAPI for ${form.aiProvider}.`);
+      pushToast('success', `API key encrypted and stored locally for ${form.aiProvider}.`);
     } catch (err) {
       pushToast('error', err instanceof Error ? err.message : 'Failed to store API key');
     }
@@ -83,14 +115,165 @@ export function SettingsPage() {
     }
   };
 
+  const handleSaveProfile = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!authUser) return;
+    const client = getSupabaseClient();
+    if (!client) return;
+    const cleanName = profileName.trim();
+    if (cleanName.length < 2) {
+      pushToast('error', 'Name must be at least 2 characters.');
+      return;
+    }
+    setSavingProfile(true);
+    try {
+      const [{ error: authErr }, { error: profErr }] = await Promise.all([
+        client.auth.updateUser({ data: { full_name: cleanName } }),
+        client
+          .from('user_profiles')
+          .upsert({ id: authUser.id, email: authUser.email, full_name: cleanName }),
+      ]);
+      if (authErr || profErr) {
+        pushToast('error', authErr?.message ?? profErr?.message ?? 'Profile update failed');
+        return;
+      }
+      setAuthUser({ ...authUser, fullName: cleanName });
+      pushToast('success', 'Profile updated.');
+    } finally {
+      setSavingProfile(false);
+    }
+  };
+
+  const handleForceUploadLocal = async () => {
+    const count = await window.studyforge.syncQueueAllLocalForUpload();
+    await cloudSync.syncNow();
+    pushToast('success', `Synchronized ${count} local records with cloud.`);
+  };
+
+  const handleLogout = async () => {
+    setLoggingOut(true);
+    try {
+      cloudSync.stop();
+      const client = getSupabaseClient();
+      if (client) {
+        await client.auth.signOut();
+      }
+      pushToast('info', 'Signed out cleanly.');
+    } finally {
+      setLoggingOut(false);
+    }
+  };
+
   return (
     <div className="mx-auto max-w-4xl space-y-6">
       <div>
-        <h1 className="text-xl font-semibold text-white">Settings &amp; Security</h1>
+        <h1 className="text-xl font-semibold text-white">Settings, Account &amp; Security</h1>
         <p className="text-xs text-[#8C95AD]">
-          Configure daily study goals, Pomodoro timers, Windows DPAPI AI API keys, and CSV exports
+          Manage your cloud account, cross-device sync, daily study goals, encrypted AI keys, and CSV exports
         </p>
       </div>
+
+      {/* Account, Profile & Cloud Sync */}
+      {authUser && (
+        <Card className="space-y-4">
+          <div className="flex flex-wrap items-start justify-between gap-4">
+            <div className="flex items-center gap-2.5">
+              <UserCircle2 className="h-5 w-5 text-[#A78BFA]" />
+              <div>
+                <h2 className="text-sm font-semibold text-white">Account &amp; Cloud Sync</h2>
+                <p className="text-xs text-[#8C95AD]">
+                  Signed in as <span className="text-white">{authUser.email}</span> · Plan:{' '}
+                  <span className="uppercase text-[#A78BFA]">{authUser.planTier}</span>
+                </p>
+              </div>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-2">
+              <button
+                type="button"
+                onClick={() => setPasswordRecoveryOpen(true)}
+                className="rounded-lg border border-[#2B3348] bg-[#1A1E2B] px-3 py-1.5 text-xs font-medium text-[#CBD2E3] hover:border-[#7C5CFC] hover:text-white"
+              >
+                Change Password
+              </button>
+              <button
+                type="button"
+                disabled={loggingOut}
+                onClick={handleLogout}
+                className="flex items-center gap-1.5 rounded-lg border border-rose-500/35 bg-rose-500/12 px-3 py-1.5 text-xs font-medium text-rose-300 hover:bg-rose-500/20 disabled:opacity-50"
+              >
+                <LogOut className="h-3.5 w-3.5" />
+                {loggingOut ? 'Signing out...' : 'Sign Out'}
+              </button>
+            </div>
+          </div>
+
+          <form onSubmit={handleSaveProfile} className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+            <div className="sm:col-span-2">
+              <label className="block text-xs text-[#8C95AD]">Display Name</label>
+              <input
+                value={profileName}
+                onChange={(e) => setProfileName(e.target.value)}
+                placeholder="Your name"
+                className="mt-1 w-full rounded-lg border border-[#2B3348] bg-[#0D1017] px-3 py-2 text-xs text-white focus:border-[#7C5CFC] focus:outline-none"
+              />
+            </div>
+            <div className="flex items-end">
+              <button
+                type="submit"
+                disabled={savingProfile}
+                className="w-full rounded-lg bg-[#7C5CFC] px-4 py-2 text-xs font-semibold text-white hover:bg-[#6A48F5] disabled:opacity-50"
+              >
+                {savingProfile ? 'Saving...' : 'Save Profile'}
+              </button>
+            </div>
+          </form>
+
+          <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[#23293B] pt-3">
+            <div className="flex items-center gap-2 text-xs text-[#9BA4BA]">
+              <Cloud
+                className={`h-4 w-4 ${
+                  syncStatus.status === 'offline'
+                    ? 'text-amber-400'
+                    : syncStatus.status === 'error'
+                    ? 'text-rose-400'
+                    : 'text-emerald-400'
+                }`}
+              />
+              <span>
+                Status: <strong className="text-white">{syncStatus.status}</strong>
+                {syncStatus.pendingCount > 0 ? ` (${syncStatus.pendingCount} pending)` : ''}
+                {syncStatus.lastSyncedAt
+                  ? ` · Last synced ${new Date(syncStatus.lastSyncedAt).toLocaleTimeString()}`
+                  : ''}
+              </span>
+              {syncStatus.errorMessage && (
+                <span className="text-rose-300">· {syncStatus.errorMessage}</span>
+              )}
+            </div>
+
+            <div className="flex flex-wrap items-center gap-2">
+              <button
+                type="button"
+                onClick={() => void cloudSync.syncNow()}
+                className="flex items-center gap-1.5 rounded-lg border border-[#3B82F6]/40 bg-[#3B82F6]/15 px-3 py-1.5 text-xs font-medium text-[#93C5FD] hover:bg-[#3B82F6]/25"
+              >
+                <RefreshCw
+                  className={`h-3.5 w-3.5 ${syncStatus.status === 'syncing' ? 'animate-spin' : ''}`}
+                />
+                Sync Now
+              </button>
+              <button
+                type="button"
+                onClick={handleForceUploadLocal}
+                className="rounded-lg border border-[#2B3348] bg-[#1A1E2B] px-3 py-1.5 text-xs font-medium text-[#CBD2E3] hover:border-[#7C5CFC]"
+              >
+                Re-Sync All Local Data
+              </button>
+            </div>
+          </div>
+        </Card>
+      )}
 
       {/* Secure AI Key Vault */}
       <Card className="space-y-4">
@@ -99,10 +282,10 @@ export function SettingsPage() {
             <ShieldCheck className="h-5 w-5 text-emerald-400" />
             <div>
               <h2 className="text-sm font-semibold text-white">
-                AI Integration &amp; Windows Secure Key Storage
+                AI Integration &amp; Secure Key Storage
               </h2>
               <p className="text-xs text-[#8C95AD]">
-                Keys are encrypted via Windows DPAPI (Electron safeStorage) and never exposed to the frontend.
+                Keys are encrypted via {vaultLabel} and stay strictly on your device.
               </p>
             </div>
           </div>
@@ -302,7 +485,7 @@ export function SettingsPage() {
                 onChange={(e) => setForm({ ...form, desktopNotifications: e.target.checked })}
                 className="accent-[#7C5CFC]"
               />
-              Enable Windows desktop notifications (timer complete, revisions due, exam alerts)
+              Enable local notifications (timer complete, revisions due, exam alerts)
             </label>
             <label className="flex items-center gap-2 text-xs text-[#CBD2E3]">
               <input

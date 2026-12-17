@@ -7,7 +7,11 @@ describe('SQLite Migrations & Repository CRUD', () => {
   it('applies migrations idempotently and performs CRUD + global search', () => {
     const db = openDatabase(':memory:');
     const first = runMigrations(db);
-    expect(first).toEqual(['001_initial_schema.sql', '002_ai_and_reports.sql']);
+    expect(first).toEqual([
+      '001_initial_schema.sql',
+      '002_ai_and_reports.sql',
+      '003_sync_metadata.sql',
+    ]);
     const second = runMigrations(db);
     expect(second).toEqual([]);
 

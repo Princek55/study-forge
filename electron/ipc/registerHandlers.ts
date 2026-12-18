@@ -1,5 +1,5 @@
 import fs from 'node:fs';
-import { BrowserWindow, dialog, ipcMain } from 'electron';
+import { BrowserWindow, dialog, ipcMain, shell } from 'electron';
 import { z } from 'zod';
 import {
   aiChatInputSchema,
@@ -331,4 +331,12 @@ export function registerIpcHandlers(deps: HandlerRegistryDeps): void {
   ipcMain.handle('sync:queueAllLocal', () =>
     getWorkspace().syncAdapter.queueAllLocalForUpload()
   );
+  ipcMain.handle('shell:openExternal', async (_, rawUrl: string) => {
+    const validated = z.string().url().max(4096).parse(rawUrl);
+    const parsed = new URL(validated);
+    if (parsed.protocol !== 'https:' && parsed.protocol !== 'http:') {
+      throw new Error('Only http:// and https:// URLs can be opened externally.');
+    }
+    await shell.openExternal(parsed.toString());
+  });
 }

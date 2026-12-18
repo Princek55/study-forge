@@ -170,5 +170,6 @@ export interface StudyForgeApi {
   syncGetCursor: () => Promise<string | null>;
   syncSetCursor: (cursor: string) => Promise<void>;
   syncQueueAllLocalForUpload: () => Promise<number>;
+  openExternalUrl: (url: string) => Promise<void>;
   onAuthDeepLink: (cb: (url: string) => void) => () => void;
 }

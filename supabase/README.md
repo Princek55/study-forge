@@ -18,8 +18,10 @@ In Supabase Dashboard → **Authentication → URL Configuration**, add:
   - `studyforge://auth/callback`
   - `http://localhost:5173` (development)
 
-### Optional: Google Sign-In
-In Supabase Dashboard → **Authentication → Providers → Google**, enable Google and supply your Google OAuth Client ID & Client Secret.
+### OAuth Providers: Google & GitHub Sign-In
+In Supabase Dashboard → **Authentication → Providers**, enable the providers you want:
+- **Google**: Enable Google, create OAuth 2.0 credentials in Google Cloud Console, add `https://YOUR_PROJECT_REF.supabase.co/auth/v1/callback` as the Authorized Redirect URI, and paste the Client ID & Client Secret into Supabase.
+- **GitHub**: Enable GitHub, create a GitHub OAuth App (Settings → Developer settings → OAuth Apps), set **Authorization callback URL** to `https://YOUR_PROJECT_REF.supabase.co/auth/v1/callback`, and paste the Client ID & Client Secret into Supabase.
 
 ## 3. Configure Client `.env` (Public Keys Only)
 Copy `.env.example` to `.env` and fill in your **Project URL** and **Anon / Publishable Key** from **Project Settings → API**:

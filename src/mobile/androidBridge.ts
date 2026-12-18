@@ -1,5 +1,6 @@
 import type { DatabaseSync } from 'node:sqlite';
 import { App as CapApp } from '@capacitor/app';
+import { Browser } from '@capacitor/browser';
 import { Capacitor } from '@capacitor/core';
 import { z } from 'zod';
 import { toLocalDateString } from '@shared/dateUtils';
@@ -130,6 +131,16 @@ export async function initAndroidStudyForgeBridge(): Promise<StudyForgeApi> {
   const updateListeners = new Set<(state: ActiveTimerState) => void>();
   const expiredListeners = new Set<(state: ActiveTimerState) => void>();
   const deepLinkListeners = new Set<(url: string) => void>();
+  let pendingDeepLink: string | null = null;
+
+  const dispatchDeepLink = (url: string) => {
+    if (!url) return;
+    if (deepLinkListeners.size === 0) {
+      pendingDeepLink = url;
+      return;
+    }
+    for (const cb of deepLinkListeners) cb(url);
+  };
 
   const emitUpdate = (state: ActiveTimerState) => {
     for (const cb of updateListeners) cb(state);
@@ -221,9 +232,24 @@ export async function initAndroidStudyForgeBridge(): Promise<StudyForgeApi> {
 
     void CapApp.addListener('appUrlOpen', ({ url }) => {
       if (url) {
-        for (const cb of deepLinkListeners) cb(url);
+        if (url.toLowerCase().startsWith('com.studyforge.app://')) {
+          void Browser.close().catch(() => {
+            // Browser tab may already be closed
+          });
+        }
+        dispatchDeepLink(url);
       }
     });
+
+    void CapApp.getLaunchUrl()
+      .then((res) => {
+        if (res?.url && res.url.toLowerCase().startsWith('com.studyforge.app://')) {
+          dispatchDeepLink(res.url);
+        }
+      })
+      .catch(() => {
+        // Ignore launch URL lookup failures on unsupported platforms
+      });
   }
 
   const switchUserWorkspace = async (userId: string | null): Promise<void> => {
@@ -511,8 +537,24 @@ export async function initAndroidStudyForgeBridge(): Promise<StudyForgeApi> {
       if (ws.userId) await ws.webDb.flush();
       return count;
     },
+    openExternalUrl: async (url) => {
+      const parsed = new URL(url);
+      if (parsed.protocol !== 'https:' && parsed.protocol !== 'http:') {
+        throw new Error('Only http:// and https:// URLs can be opened externally.');
+      }
+      if (Capacitor.isNativePlatform()) {
+        await Browser.open({ url: parsed.toString() });
+      } else {
+        window.open(parsed.toString(), '_blank', 'noopener,noreferrer');
+      }
+    },
     onAuthDeepLink: (cb) => {
       deepLinkListeners.add(cb);
+      if (pendingDeepLink) {
+        const queued = pendingDeepLink;
+        pendingDeepLink = null;
+        cb(queued);
+      }
       return () => deepLinkListeners.delete(cb);
     },
   };

@@ -24,8 +24,10 @@ import { TodayStudyPage } from '@/pages/TodayStudyPage';
 import { WeeklyPlannerPage } from '@/pages/WeeklyPlannerPage';
 import { cloudSync } from '@/services/cloudSyncService';
 import {
+  extractAuthErrorFromUrl,
   getSupabaseClient,
   handleSupabaseAuthRedirectUrl,
+  usesExternalOAuthBrowser,
 } from '@/services/supabaseClient';
 import { useAppStore } from '@/stores/useAppStore';
 
@@ -35,6 +37,10 @@ function buildFallbackProfile(user: User): AuthUserProfile {
       ? user.user_metadata.full_name
       : typeof user.user_metadata?.name === 'string'
       ? user.user_metadata.name
+      : typeof user.user_metadata?.user_name === 'string'
+      ? user.user_metadata.user_name
+      : typeof user.user_metadata?.preferred_username === 'string'
+      ? user.user_metadata.preferred_username
       : '';
   return {
     id: user.id,
@@ -171,12 +177,23 @@ export function App() {
       }
     };
 
-    if (typeof window !== 'undefined' && (window.location.hash.includes('access_token') || window.location.search.includes('code='))) {
-      void processUrl(window.location.href).then(() => {
+    if (typeof window !== 'undefined') {
+      const urlError = extractAuthErrorFromUrl(window.location.href);
+      if (urlError) {
+        pushToast('error', urlError);
         if (window.history?.replaceState) {
           window.history.replaceState({}, document.title, window.location.pathname);
         }
-      });
+      } else if (
+        usesExternalOAuthBrowser() &&
+        (window.location.hash.includes('access_token') || window.location.search.includes('code='))
+      ) {
+        void processUrl(window.location.href).then(() => {
+          if (window.history?.replaceState) {
+            window.history.replaceState({}, document.title, window.location.pathname);
+          }
+        });
+      }
     }
 
     const offDeepLink = window.studyforge.onAuthDeepLink((url) => {
@@ -270,11 +287,35 @@ export function App() {
     );
   }
 
+  const toastStack =
+    toasts.length > 0 ? (
+      <div className="fixed right-3 bottom-[calc(0.75rem+env(safe-area-inset-bottom))] z-50 flex max-w-[calc(100vw-1.5rem)] flex-col gap-2 md:right-5 md:bottom-5">
+        {toasts.map((t) => (
+          <div
+            key={t.id}
+            className={`flex items-center gap-3 rounded-xl border px-4 py-2.5 text-xs shadow-xl ${
+              t.kind === 'error'
+                ? 'border-rose-500/40 bg-[#1F141A] text-rose-200'
+                : t.kind === 'success'
+                ? 'border-emerald-500/40 bg-[#121F1A] text-emerald-200'
+                : 'border-[#3B82F6]/40 bg-[#131926] text-[#DBEAFE]'
+            }`}
+          >
+            <span>{t.message}</span>
+            <button onClick={() => dismissToast(t.id)} className="opacity-70 hover:opacity-100">
+              <X className="h-3.5 w-3.5" />
+            </button>
+          </div>
+        ))}
+      </div>
+    ) : null;
+
   if (!authUser) {
     return (
       <>
         <AuthPage onConfigChanged={() => setConfigEpoch((c) => c + 1)} />
         <PasswordRecoveryModal />
+        {toastStack}
       </>
     );
   }
@@ -359,28 +400,7 @@ export function App() {
       <PasswordRecoveryModal />
       <LegacyMigrationModal />
 
-      {/* Toast stack */}
-      {toasts.length > 0 && (
-        <div className="fixed right-3 bottom-[calc(0.75rem+env(safe-area-inset-bottom))] z-50 flex max-w-[calc(100vw-1.5rem)] flex-col gap-2 md:right-5 md:bottom-5">
-          {toasts.map((t) => (
-            <div
-              key={t.id}
-              className={`flex items-center gap-3 rounded-xl border px-4 py-2.5 text-xs shadow-xl ${
-                t.kind === 'error'
-                  ? 'border-rose-500/40 bg-[#1F141A] text-rose-200'
-                  : t.kind === 'success'
-                  ? 'border-emerald-500/40 bg-[#121F1A] text-emerald-200'
-                  : 'border-[#3B82F6]/40 bg-[#131926] text-[#DBEAFE]'
-              }`}
-            >
-              <span>{t.message}</span>
-              <button onClick={() => dismissToast(t.id)} className="opacity-70 hover:opacity-100">
-                <X className="h-3.5 w-3.5" />
-              </button>
-            </div>
-          ))}
-        </div>
-      )}
+      {toastStack}
     </div>
   );
 }

@@ -91,6 +91,7 @@ const api: StudyForgeApi = {
   syncGetCursor: () => ipcRenderer.invoke('sync:getCursor'),
   syncSetCursor: (cursor) => ipcRenderer.invoke('sync:setCursor', cursor),
   syncQueueAllLocalForUpload: () => ipcRenderer.invoke('sync:queueAllLocal'),
+  openExternalUrl: (url) => ipcRenderer.invoke('shell:openExternal', url),
   onAuthDeepLink: (cb) => {
     const listener = (_: Electron.IpcRendererEvent, url: string) => cb(url);
     ipcRenderer.on('auth:deepLink', listener);

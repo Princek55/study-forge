@@ -29,10 +29,31 @@ interface ActiveWorkspace extends WorkspaceServices {
 }
 
 let mainWindow: BrowserWindow | null = null;
+let pendingDeepLink: string | null = null;
 let timerInterval: NodeJS.Timeout | null = null;
 let reminderInterval: NodeJS.Timeout | null = null;
 let activeWorkspace: ActiveWorkspace | null = null;
 let dataDir = '';
+
+function extractDeepLinkArg(argv: string[]): string | null {
+  for (const raw of argv) {
+    const cleaned = raw.trim().replace(/^"+|"+$/g, '');
+    if (cleaned.toLowerCase().startsWith('studyforge://')) {
+      return cleaned;
+    }
+  }
+  return null;
+}
+
+function deliverDeepLink(url: string): void {
+  if (!mainWindow || mainWindow.isDestroyed() || mainWindow.webContents.isLoading()) {
+    pendingDeepLink = url;
+    return;
+  }
+  if (mainWindow.isMinimized()) mainWindow.restore();
+  mainWindow.focus();
+  mainWindow.webContents.send('auth:deepLink', url);
+}
 
 function resolveIconPath(): string {
   const candidates = [
@@ -220,91 +241,103 @@ if (!gotSingleLock) {
   app.quit();
 } else {
   app.on('second-instance', (_event, argv) => {
-    const deepUrl = argv.find((arg) => arg.startsWith('studyforge://'));
-    if (mainWindow) {
+    const deepUrl = extractDeepLinkArg(argv);
+    if (mainWindow && !mainWindow.isDestroyed()) {
       if (mainWindow.isMinimized()) mainWindow.restore();
       mainWindow.focus();
-      if (deepUrl) {
-        mainWindow.webContents.send('auth:deepLink', deepUrl);
-      }
     }
+    if (deepUrl) {
+      deliverDeepLink(deepUrl);
+    }
+  });
+
+  app.on('open-url', (event, url) => {
+    event.preventDefault();
+    if (url.toLowerCase().startsWith('studyforge://')) {
+      deliverDeepLink(url);
+    }
+  });
+
+  app.whenReady().then(() => {
+    dataDir = process.env.STUDYFORGE_DATA_DIR?.trim() || app.getPath('userData');
+    activeWorkspace = createWorkspace(null);
+
+    registerIpcHandlers({
+      getWorkspace: () => {
+        if (!activeWorkspace) {
+          activeWorkspace = createWorkspace(null);
+        }
+        return activeWorkspace;
+      },
+      getWindow: () => mainWindow,
+      switchUserWorkspace,
+      inspectLegacyData,
+      migrateLegacyDataToCurrentUser,
+      dismissLegacyMigrationPrompt,
+    });
+
+    mainWindow = createWindow();
+    const initialDeepUrl = extractDeepLinkArg(process.argv);
+    if (initialDeepUrl) {
+      pendingDeepLink = initialDeepUrl;
+    }
+    mainWindow.webContents.on('did-finish-load', () => {
+      if (pendingDeepLink && mainWindow && !mainWindow.isDestroyed()) {
+        const queued = pendingDeepLink;
+        pendingDeepLink = null;
+        mainWindow.webContents.send('auth:deepLink', queued);
+      }
+    });
+
+    setTimeout(() => {
+      if (activeWorkspace?.userId) {
+        activeWorkspace.notifications.checkAndNotifyDueItems();
+      }
+    }, 2500);
+
+    reminderInterval = setInterval(() => {
+      if (activeWorkspace?.userId) {
+        activeWorkspace.notifications.checkAndNotifyDueItems();
+      }
+    }, 30 * 60 * 1000);
+
+    timerInterval = setInterval(() => {
+      if (!activeWorkspace) return;
+      const { state, justExpired } = activeWorkspace.timerService.tick(1);
+      if (mainWindow && !mainWindow.isDestroyed()) {
+        if (state.status === 'running' || justExpired) {
+          mainWindow.webContents.send('timer:update', state);
+        }
+        if (justExpired) {
+          mainWindow.webContents.send('timer:expired', state);
+          const label =
+            state.mode === 'pomodoro'
+              ? `${state.pomodoroPhase.replace('_', ' ')} finished (${state.topicTitle})`
+              : `Study timer finished for "${state.topicTitle}"`;
+          activeWorkspace.notifications.sendDesktopNotification('STUDYFORGE — Timer Complete', label);
+        }
+      }
+    }, 1000);
+
+    app.on('before-quit', () => {
+      if (activeWorkspace) {
+        const current = activeWorkspace.timerService.getState();
+        if (current.status === 'running') {
+          activeWorkspace.timerService.pauseTimer();
+        }
+        activeWorkspace.db.close();
+      }
+      if (timerInterval) clearInterval(timerInterval);
+      if (reminderInterval) clearInterval(reminderInterval);
+    });
+
+    app.on('activate', () => {
+      if (BrowserWindow.getAllWindows().length === 0) {
+        mainWindow = createWindow();
+      }
+    });
   });
 }
-
-app.whenReady().then(() => {
-  dataDir = process.env.STUDYFORGE_DATA_DIR?.trim() || app.getPath('userData');
-  activeWorkspace = createWorkspace(null);
-
-  registerIpcHandlers({
-    getWorkspace: () => {
-      if (!activeWorkspace) {
-        activeWorkspace = createWorkspace(null);
-      }
-      return activeWorkspace;
-    },
-    getWindow: () => mainWindow,
-    switchUserWorkspace,
-    inspectLegacyData,
-    migrateLegacyDataToCurrentUser,
-    dismissLegacyMigrationPrompt,
-  });
-
-  mainWindow = createWindow();
-  const initialDeepUrl = process.argv.find((arg) => arg.startsWith('studyforge://'));
-  if (initialDeepUrl) {
-    mainWindow.webContents.once('did-finish-load', () => {
-      mainWindow?.webContents.send('auth:deepLink', initialDeepUrl);
-    });
-  }
-
-  setTimeout(() => {
-    if (activeWorkspace?.userId) {
-      activeWorkspace.notifications.checkAndNotifyDueItems();
-    }
-  }, 2500);
-
-  reminderInterval = setInterval(() => {
-    if (activeWorkspace?.userId) {
-      activeWorkspace.notifications.checkAndNotifyDueItems();
-    }
-  }, 30 * 60 * 1000);
-
-  timerInterval = setInterval(() => {
-    if (!activeWorkspace) return;
-    const { state, justExpired } = activeWorkspace.timerService.tick(1);
-    if (mainWindow && !mainWindow.isDestroyed()) {
-      if (state.status === 'running' || justExpired) {
-        mainWindow.webContents.send('timer:update', state);
-      }
-      if (justExpired) {
-        mainWindow.webContents.send('timer:expired', state);
-        const label =
-          state.mode === 'pomodoro'
-            ? `${state.pomodoroPhase.replace('_', ' ')} finished (${state.topicTitle})`
-            : `Study timer finished for "${state.topicTitle}"`;
-        activeWorkspace.notifications.sendDesktopNotification('STUDYFORGE — Timer Complete', label);
-      }
-    }
-  }, 1000);
-
-  app.on('before-quit', () => {
-    if (activeWorkspace) {
-      const current = activeWorkspace.timerService.getState();
-      if (current.status === 'running') {
-        activeWorkspace.timerService.pauseTimer();
-      }
-      activeWorkspace.db.close();
-    }
-    if (timerInterval) clearInterval(timerInterval);
-    if (reminderInterval) clearInterval(reminderInterval);
-  });
-
-  app.on('activate', () => {
-    if (BrowserWindow.getAllWindows().length === 0) {
-      mainWindow = createWindow();
-    }
-  });
-});
 
 app.on('window-all-closed', () => {
   if (process.platform !== 'darwin') {

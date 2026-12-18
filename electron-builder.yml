@@ -11,6 +11,10 @@ files:
   - build/icon.png
   - package.json
 asar: true
+protocols:
+  - name: STUDYFORGE Auth Callback
+    schemes:
+      - studyforge
 win:
   target:
     - target: nsis

@@ -91,15 +91,15 @@ export function ActiveRecallPage() {
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h1 className="text-xl font-semibold text-white">Active Recall Mode</h1>
-          <p className="text-xs text-[#8C95AD]">
+          <h1 className="text-xl font-semibold text-[var(--text-primary)]">Active Recall Mode</h1>
+          <p className="text-xs text-[var(--text-muted)]">
             Answer-first self-testing (MCQs &amp; Short Answer) · Mistake explanations · Auto revision recommendations
           </p>
         </div>
         {activeSession && (
           <button
             onClick={() => setActiveSession(null)}
-            className="rounded-lg border border-[#2B3348] bg-[#131620] px-3 py-1.5 text-xs text-white hover:border-[#7C5CFC]"
+            className="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-card)] px-3 py-1.5 text-xs text-white hover:border-[#7657D9]"
           >
             ← New Quiz / Past Sessions
           </button>
@@ -109,7 +109,7 @@ export function ActiveRecallPage() {
       {!activeSession ? (
         <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
           <Card className="space-y-4 lg:col-span-7">
-            <h2 className="text-sm font-semibold text-white">1. Select Topics for Self-Testing</h2>
+            <h2 className="text-sm font-semibold text-[var(--text-primary)]">1. Select Topics for Self-Testing</h2>
             {topics.length === 0 ? (
               <EmptyState
                 icon={<BrainCircuit className="h-5 w-5" />}
@@ -125,8 +125,8 @@ export function ActiveRecallPage() {
                       key={t.id}
                       className={`flex cursor-pointer items-center justify-between rounded-lg border px-3 py-2 text-xs transition ${
                         checked
-                          ? 'border-[#7C5CFC]/50 bg-[#7C5CFC]/12 text-white'
-                          : 'border-[#23293B] bg-[#0F121A] text-[#A5AFC7] hover:border-[#343D56]'
+                          ? 'border-[#7657D9]/50 bg-[#7657D9]/12 text-white'
+                          : 'border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:border-[var(--border-strong)]'
                       }`}
                     >
                       <span className="flex items-center gap-2.5">
@@ -134,11 +134,11 @@ export function ActiveRecallPage() {
                           type="checkbox"
                           checked={checked}
                           onChange={() => toggleTopic(t.id)}
-                          className="accent-[#7C5CFC]"
+                          className="accent-[#7657D9]"
                         />
                         <span className="font-medium">{t.title}</span>
                       </span>
-                      <span className="text-[11px] text-[#7E879F]">
+                      <span className="text-[11px] text-[var(--text-muted)]">
                         {t.subjectName} · {t.status}
                       </span>
                     </label>
@@ -147,24 +147,24 @@ export function ActiveRecallPage() {
               </div>
             )}
 
-            <div className="grid grid-cols-2 gap-3 border-t border-[#23293B] pt-4 sm:grid-cols-4">
+            <div className="grid grid-cols-2 gap-3 border-t border-[var(--border-subtle)] pt-4 sm:grid-cols-4">
               <div>
-                <label className="block text-[11px] text-[#8C95AD]">Questions</label>
+                <label className="block text-[11px] text-[var(--text-muted)]">Questions</label>
                 <input
                   type="number"
                   min={2}
                   max={15}
                   value={questionCount}
                   onChange={(e) => setQuestionCount(Math.max(2, Math.min(15, Number(e.target.value))))}
-                  className="mt-1 w-full rounded-lg border border-[#2B3348] bg-[#0D1017] px-2.5 py-1.5 text-xs text-white"
+                  className="mt-1 w-full rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-input)] px-2.5 py-1.5 text-xs text-white"
                 />
               </div>
               <div>
-                <label className="block text-[11px] text-[#8C95AD]">Language</label>
+                <label className="block text-[11px] text-[var(--text-muted)]">Language</label>
                 <select
                   value={language}
                   onChange={(e) => setLanguage(e.target.value as ExplanationLanguage)}
-                  className="mt-1 w-full rounded-lg border border-[#2B3348] bg-[#0D1017] px-2.5 py-1.5 text-xs text-white"
+                  className="mt-1 w-full rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-input)] px-2.5 py-1.5 text-xs text-white"
                 >
                   <option value="english">English</option>
                   <option value="hinglish">Hinglish</option>
@@ -175,7 +175,7 @@ export function ActiveRecallPage() {
                   type="checkbox"
                   checked={includeMcq}
                   onChange={(e) => setIncludeMcq(e.target.checked)}
-                  className="accent-[#7C5CFC]"
+                  className="accent-[#7657D9]"
                 />
                 MCQs
               </label>
@@ -184,7 +184,7 @@ export function ActiveRecallPage() {
                   type="checkbox"
                   checked={includeShortAnswer}
                   onChange={(e) => setIncludeShortAnswer(e.target.checked)}
-                  className="accent-[#7C5CFC]"
+                  className="accent-[#7657D9]"
                 />
                 Short Answer
               </label>
@@ -193,7 +193,7 @@ export function ActiveRecallPage() {
             <button
               disabled={generating || selectedTopicIds.length === 0}
               onClick={handleGenerateQuiz}
-              className="flex w-full items-center justify-center gap-2 rounded-lg bg-[#7C5CFC] py-2.5 text-xs font-semibold text-white hover:bg-[#6D4AF0] disabled:opacity-40"
+              className="flex w-full items-center justify-center gap-2 rounded-lg bg-[#7657D9] py-2.5 text-xs font-semibold text-white hover:bg-[#6747CC] disabled:opacity-40"
             >
               <Play className="h-4 w-4" />
               {generating ? 'Generating Active Recall Quiz...' : 'Start Active Recall Quiz'}
@@ -201,24 +201,24 @@ export function ActiveRecallPage() {
           </Card>
 
           <Card className="space-y-3 lg:col-span-5">
-            <h2 className="text-sm font-semibold text-white">Quiz History &amp; Accuracy</h2>
+            <h2 className="text-sm font-semibold text-[var(--text-primary)]">Quiz History &amp; Accuracy</h2>
             {sessions.length === 0 ? (
-              <p className="text-xs text-[#7E879F]">No quiz attempts recorded yet.</p>
+              <p className="text-xs text-[var(--text-muted)]">No quiz attempts recorded yet.</p>
             ) : (
               <div className="max-h-96 space-y-2.5 overflow-y-auto pr-1">
                 {sessions.map((s) => (
                   <button
                     key={s.id}
                     onClick={() => handleOpenSession(s.id)}
-                    className="block w-full rounded-lg border border-[#23293B] bg-[#0F121A] p-3 text-left transition hover:border-[#7C5CFC]/50"
+                    className="block w-full rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-3 text-left transition hover:border-[#7657D9]/50"
                   >
                     <div className="flex items-center justify-between gap-2">
                       <span className="truncate text-xs font-semibold text-white">{s.title}</span>
-                      <span className="rounded bg-[#1C2233] px-2 py-0.5 text-[11px] font-semibold text-[#93C5FD] tabular-nums">
+                      <span className="rounded bg-[var(--bg-elevated)] px-2 py-0.5 text-[11px] font-semibold text-[#7397E8] tabular-nums">
                         {s.accuracyPercent}%
                       </span>
                     </div>
-                    <div className="mt-1 text-[11px] text-[#7E879F]">
+                    <div className="mt-1 text-[11px] text-[var(--text-muted)]">
                       {s.answeredCount}/{s.totalQuestions} answered · {s.createdAt.slice(0, 10)}
                     </div>
                     {s.weakConcepts.length > 0 && (
@@ -243,8 +243,8 @@ export function ActiveRecallPage() {
         <div className="space-y-4">
           <Card className="flex flex-wrap items-center justify-between gap-4 p-4">
             <div>
-              <h2 className="text-base font-semibold text-white">{activeSession.title}</h2>
-              <p className="text-xs text-[#8C95AD]">
+              <h2 className="text-base font-semibold text-[var(--text-primary)]">{activeSession.title}</h2>
+              <p className="text-xs text-[var(--text-muted)]">
                 Answered: {activeSession.answeredCount}/{activeSession.totalQuestions} · Accuracy:{' '}
                 <span className="font-semibold text-white tabular-nums">
                   {activeSession.accuracyPercent}%
@@ -270,7 +270,7 @@ export function ActiveRecallPage() {
               <Card key={q.id} className="space-y-3">
                 <div className="flex items-start justify-between gap-3">
                   <div>
-                    <span className="text-[11px] font-semibold text-[#A78BFA] uppercase">
+                    <span className="text-[11px] font-semibold text-[#8E72F5] uppercase">
                       Q{index + 1} · {q.questionType === 'mcq' ? 'Multiple Choice' : 'Short Answer'} ·{' '}
                       {q.conceptTag}
                     </span>
@@ -303,8 +303,8 @@ export function ActiveRecallPage() {
                             key={opt}
                             className={`flex cursor-pointer items-center gap-2.5 rounded-lg border px-3 py-2 text-xs transition ${
                               draftAnswers[q.id] === opt
-                                ? 'border-[#7C5CFC] bg-[#7C5CFC]/15 text-white'
-                                : 'border-[#252B3D] bg-[#0F121A] text-[#C9D0E0] hover:border-[#38415C]'
+                                ? 'border-[#7657D9] bg-[#7657D9]/15 text-white'
+                                : 'border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:border-[var(--border-strong)]'
                             }`}
                           >
                             <input
@@ -314,7 +314,7 @@ export function ActiveRecallPage() {
                               onChange={() =>
                                 setDraftAnswers((prev) => ({ ...prev, [q.id]: opt }))
                               }
-                              className="accent-[#7C5CFC]"
+                              className="accent-[#7657D9]"
                             />
                             <span>{opt}</span>
                           </label>
@@ -328,29 +328,29 @@ export function ActiveRecallPage() {
                           setDraftAnswers((prev) => ({ ...prev, [q.id]: e.target.value }))
                         }
                         placeholder="Write your recall answer before revealing the solution..."
-                        className="w-full rounded-lg border border-[#2B3348] bg-[#0D1017] px-3 py-2 text-xs text-white focus:border-[#7C5CFC] focus:outline-none"
+                        className="w-full rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-input)] px-3 py-2 text-xs text-white focus:border-[#7657D9] focus:outline-none"
                       />
                     )}
 
                     <button
                       disabled={submittingQId === q.id}
                       onClick={() => handleSubmitAnswer(q.id)}
-                      className="rounded-lg bg-[#3B82F6] px-4 py-1.5 text-xs font-semibold text-white hover:bg-[#2563EB] disabled:opacity-40"
+                      className="rounded-lg bg-[#7397E8] px-4 py-1.5 text-xs font-semibold text-white hover:bg-[#6085D8] disabled:opacity-40"
                     >
                       {submittingQId === q.id ? 'Evaluating...' : 'Submit & Reveal Solution'}
                     </button>
                   </div>
                 ) : (
-                  <div className="space-y-2 rounded-lg border border-[#23293B] bg-[#0F121A] p-3.5 text-xs">
+                  <div className="space-y-2 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-3.5 text-xs">
                     <div>
-                      <span className="text-[#7E879F]">Your Answer: </span>
+                      <span className="text-[var(--text-muted)]">Your Answer: </span>
                       <span className="text-white">{q.userAnswer}</span>
                     </div>
                     <div>
-                      <span className="text-[#7E879F]">Solution: </span>
+                      <span className="text-[var(--text-muted)]">Solution: </span>
                       <span className="font-medium text-emerald-300">{q.correctAnswer}</span>
                     </div>
-                    <div className="border-t border-[#23293B] pt-2 text-[#CBD2E3]">
+                    <div className="border-t border-[var(--border-subtle)] pt-2 text-[var(--text-secondary)]">
                       {q.aiFeedback ?? q.explanation}
                     </div>
                   </div>

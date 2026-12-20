@@ -66,8 +66,8 @@ export function TodayStudyPage() {
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h1 className="text-xl font-semibold text-white">Today&apos;s Study</h1>
-          <p className="text-xs text-[#8C95AD]">
+          <h1 className="text-xl font-semibold text-[var(--text-primary)]">Today&apos;s Study</h1>
+          <p className="text-xs text-[var(--text-muted)]">
             Focus queue for {summary.todayDate} · Launch topic countdowns or Pomodoro sessions
           </p>
         </div>
@@ -76,7 +76,7 @@ export function TodayStudyPage() {
           <select
             value={selectedTopicToAdd}
             onChange={(e) => setSelectedTopicToAdd(e.target.value ? Number(e.target.value) : '')}
-            className="rounded-lg border border-[#2B3348] bg-[#131620] px-3 py-2 text-xs text-white"
+            className="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-card)] px-3 py-2 text-xs text-white"
           >
             <option value="">Quick-add topic to today...</option>
             {allPending.map((t) => (
@@ -88,7 +88,7 @@ export function TodayStudyPage() {
           <button
             onClick={handleScheduleToday}
             disabled={!selectedTopicToAdd}
-            className="flex items-center gap-1 rounded-lg bg-[#7C5CFC] px-3 py-2 text-xs font-semibold text-white disabled:opacity-40"
+            className="flex items-center gap-1 rounded-lg bg-[#7657D9] px-3 py-2 text-xs font-semibold text-white disabled:opacity-40"
           >
             <Plus className="h-3.5 w-3.5" /> Add
           </button>
@@ -97,8 +97,8 @@ export function TodayStudyPage() {
 
       <Card>
         <div className="mb-2 flex items-center justify-between text-xs">
-          <span className="font-medium text-[#E6E8F0]">Daily Study Goal Progress</span>
-          <span className="text-[#8C95AD] tabular-nums">
+          <span className="font-medium text-[var(--text-primary)]">Daily Study Goal Progress</span>
+          <span className="text-[var(--text-muted)] tabular-nums">
             {formatMinutesReadable(summary.totalStudyMinutesToday)} /{' '}
             {formatMinutesReadable(summary.dailyGoalMinutes)} ({goalPct}%)
           </span>
@@ -114,7 +114,7 @@ export function TodayStudyPage() {
           action={
             <button
               onClick={() => setSection('weekly')}
-              className="rounded-lg border border-[#2F3750] bg-[#1A1F2E] px-4 py-2 text-xs font-medium text-white"
+              className="rounded-lg border border-[var(--border-strong)] bg-[var(--bg-elevated)] px-4 py-2 text-xs font-medium text-white"
             >
               Open Weekly Planner
             </button>
@@ -131,11 +131,11 @@ export function TodayStudyPage() {
                       className="h-2.5 w-2.5 rounded-full"
                       style={{ backgroundColor: topic.subjectColor ?? '#7C5CFC' }}
                     />
-                    <h3 className="text-sm font-semibold text-white">{topic.title}</h3>
+                    <h3 className="text-sm font-semibold text-[var(--text-primary)]">{topic.title}</h3>
                     <PriorityBadge priority={topic.priority} />
                     <StatusBadge status={topic.status} isOverdue={topic.isOverdue} />
                   </div>
-                  <p className="mt-1 text-xs text-[#838CA5]">
+                  <p className="mt-1 text-xs text-[var(--text-muted)]">
                     {topic.subjectName} · Estimated: {topic.estimatedMinutes}m · Actual:{' '}
                     {topic.actualMinutes}m
                     {topic.deadlineDate ? ` · Deadline: ${topic.deadlineDate}` : ''}
@@ -144,7 +144,7 @@ export function TodayStudyPage() {
 
                 {topic.status !== 'completed' && (
                   <div className="flex flex-wrap items-center gap-2">
-                    <div className="flex items-center gap-1 rounded-lg border border-[#282F44] bg-[#0E1119] px-2 py-1">
+                    <div className="flex items-center gap-1 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-input)] px-2 py-1">
                       <input
                         type="number"
                         min={1}
@@ -158,17 +158,17 @@ export function TodayStudyPage() {
                         }
                         className="w-12 bg-transparent text-center text-xs text-white focus:outline-none"
                       />
-                      <span className="text-[11px] text-[#7E879F]">min</span>
+                      <span className="text-[11px] text-[var(--text-muted)]">min</span>
                     </div>
                     <button
                       onClick={() => handleStartTimer(topic, 'topic')}
-                      className="flex items-center gap-1 rounded-lg bg-[#7C5CFC] px-3 py-1.5 text-xs font-semibold text-white hover:bg-[#6D4AF0]"
+                      className="flex items-center gap-1 rounded-lg bg-[#7657D9] px-3 py-1.5 text-xs font-semibold text-white hover:bg-[#6747CC]"
                     >
                       <Play className="h-3.5 w-3.5" /> Study Timer
                     </button>
                     <button
                       onClick={() => handleStartTimer(topic, 'pomodoro')}
-                      className="rounded-lg border border-[#3B82F6]/40 bg-[#3B82F6]/15 px-3 py-1.5 text-xs font-medium text-[#93C5FD] hover:bg-[#3B82F6]/25"
+                      className="rounded-lg border border-[#7397E8]/40 bg-[#7397E8]/15 px-3 py-1.5 text-xs font-medium text-[#7397E8] hover:bg-[#7397E8]/25"
                     >
                       Pomodoro
                     </button>

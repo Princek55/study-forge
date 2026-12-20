@@ -2,10 +2,6 @@ import { useState } from 'react';
 import { CheckCircle2, Clock, PlusCircle } from 'lucide-react';
 import { useAppStore } from '@/stores/useAppStore';
 
-/**
- * Completion Popup shown strictly when the study timer reaches 00:00.
- * Extension options are ONLY available inside this post-expiry state.
- */
 export function TimerExpiredModal() {
   const {
     activeTimer,
@@ -20,7 +16,12 @@ export function TimerExpiredModal() {
   const [customMinutes, setCustomMinutes] = useState(15);
   const [busy, setBusy] = useState(false);
 
-  if (!expiredModalOpen || !activeTimer || activeTimer.status !== 'expired' || activeTimer.remainingSeconds > 0) {
+  if (
+    !expiredModalOpen ||
+    !activeTimer ||
+    activeTimer.status !== 'expired' ||
+    activeTimer.remainingSeconds > 0
+  ) {
     return null;
   }
 
@@ -91,23 +92,25 @@ export function TimerExpiredModal() {
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4 backdrop-blur-xs">
-      <div className="w-full max-w-md rounded-2xl border border-[#2E354B] bg-[#131620] p-6 shadow-2xl">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/65 p-4 backdrop-blur-xs">
+      <div className="neural-card w-full max-w-md rounded-2xl p-6 shadow-2xl">
         <div className="flex items-center gap-3">
-          <div className="flex h-10 w-10 items-center justify-center rounded-xl border border-[#7C5CFC]/40 bg-[#7C5CFC]/15 text-[#A78BFA]">
+          <div className="flex h-10 w-10 items-center justify-center rounded-xl border border-[#7657D9]/40 bg-[#7657D9]/15 text-[#8E72F5]">
             <Clock className="h-5 w-5" />
           </div>
           <div>
-            <h2 className="text-base font-semibold text-white">Time&apos;s Up — Did you complete this topic?</h2>
-            <p className="text-xs text-[#8C95AD]">
+            <h2 className="text-base font-semibold text-[var(--text-primary)]">
+              Time&apos;s Up — Did you complete this topic?
+            </h2>
+            <p className="text-xs text-[var(--text-muted)]">
               {activeTimer.topicTitle} ({activeTimer.subjectName})
             </p>
           </div>
         </div>
 
-        <div className="mt-4 rounded-lg border border-[#23293B] bg-[#0F121A] px-3.5 py-2.5 text-xs text-[#A5AFC7]">
+        <div className="mt-4 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3.5 py-2.5 text-xs text-[var(--text-secondary)]">
           Actual time logged this session:{' '}
-          <span className="font-semibold text-white tabular-nums">
+          <span className="font-semibold text-[var(--text-primary)] tabular-nums">
             {Math.max(1, Math.round(activeTimer.elapsedSeconds / 60))} min
           </span>
         </div>
@@ -117,7 +120,7 @@ export function TimerExpiredModal() {
             <button
               disabled={busy}
               onClick={handleMarkCompleted}
-              className="flex w-full items-center justify-center gap-2 rounded-lg bg-[#7C5CFC] px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-[#6D4AF0] disabled:opacity-50"
+              className="flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#7657D9] to-[#7397E8] px-4 py-2.5 text-sm font-semibold text-white transition hover:brightness-110 disabled:opacity-50"
             >
               <CheckCircle2 className="h-4 w-4" />
               Mark as completed
@@ -126,9 +129,9 @@ export function TimerExpiredModal() {
             <button
               disabled={busy}
               onClick={() => setExtendMode(true)}
-              className="flex w-full items-center justify-center gap-2 rounded-lg border border-[#2F3750] bg-[#1A1F2E] px-4 py-2.5 text-sm font-medium text-[#E6E8F0] transition hover:border-[#49557A] hover:bg-[#22283B] disabled:opacity-50"
+              className="flex w-full items-center justify-center gap-2 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-4 py-2.5 text-sm font-medium text-[var(--text-primary)] transition hover:border-[#7657D9]/50 disabled:opacity-50"
             >
-              <PlusCircle className="h-4 w-4 text-[#60A5FA]" />
+              <PlusCircle className="h-4 w-4 text-[#7397E8]" />
               Extend time
             </button>
 
@@ -136,30 +139,33 @@ export function TimerExpiredModal() {
               <button
                 disabled={busy}
                 onClick={handleNextPomodoro}
-                className="w-full rounded-lg border border-[#252B3D] bg-transparent px-4 py-2 text-xs font-medium text-[#93C5FD] transition hover:bg-[#181D2B]"
+                className="w-full rounded-xl border border-[var(--border-subtle)] bg-transparent px-4 py-2 text-xs font-medium text-[#7397E8] transition hover:bg-[var(--bg-elevated)]"
               >
-                Start next Pomodoro phase ({activeTimer.pomodoroPhase === 'focus' ? 'Break' : 'Focus'})
+                Start next Pomodoro phase (
+                {activeTimer.pomodoroPhase === 'focus' ? 'Break' : 'Focus'})
               </button>
             )}
 
             <button
               disabled={busy}
               onClick={handleDismissStop}
-              className="w-full rounded-lg px-4 py-1.5 text-xs text-[#7E879F] hover:text-white"
+              className="w-full rounded-xl px-4 py-1.5 text-xs text-[var(--text-muted)] hover:text-[var(--text-primary)]"
             >
-              Close & save progress without completing
+              Close &amp; save progress without completing
             </button>
           </div>
         ) : (
           <div className="mt-5 space-y-3">
-            <p className="text-xs font-medium text-[#A5AFC7]">Choose extension duration:</p>
+            <p className="text-xs font-medium text-[var(--text-secondary)]">
+              Choose extension duration:
+            </p>
             <div className="grid grid-cols-3 gap-2">
               {[10, 15, 30].map((mins) => (
                 <button
                   key={mins}
                   disabled={busy}
                   onClick={() => handleExtend(mins)}
-                  className="rounded-lg border border-[#2D354B] bg-[#1A1E2B] py-2 text-xs font-medium text-white hover:border-[#7C5CFC]"
+                  className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] py-2 text-xs font-medium text-[var(--text-primary)] hover:border-[#7657D9]"
                 >
                   +{mins} min
                 </button>
@@ -172,20 +178,20 @@ export function TimerExpiredModal() {
                 max={240}
                 value={customMinutes}
                 onChange={(e) => setCustomMinutes(Math.max(1, Number(e.target.value)))}
-                className="w-24 rounded-lg border border-[#2C3349] bg-[#0E1119] px-3 py-2 text-sm text-white focus:border-[#7C5CFC] focus:outline-none"
+                className="neural-input w-24 rounded-xl px-3 py-2 text-sm"
               />
-              <span className="text-xs text-[#8C95AD]">custom minutes</span>
+              <span className="text-xs text-[var(--text-muted)]">custom minutes</span>
               <button
                 disabled={busy}
                 onClick={() => handleExtend(customMinutes)}
-                className="ml-auto rounded-lg bg-[#3B82F6] px-4 py-2 text-xs font-semibold text-white hover:bg-[#2563EB]"
+                className="ml-auto rounded-xl bg-[#7397E8] px-4 py-2 text-xs font-semibold text-white hover:brightness-110"
               >
                 Start Extension
               </button>
             </div>
             <button
               onClick={() => setExtendMode(false)}
-              className="text-xs text-[#7E879F] hover:text-white"
+              className="text-xs text-[var(--text-muted)] hover:text-[var(--text-primary)]"
             >
               ← Back
             </button>

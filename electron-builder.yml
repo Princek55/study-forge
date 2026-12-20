@@ -1,6 +1,6 @@
 appId: com.studyforge.desktop
 productName: STUDYFORGE
-copyright: Copyright © 2026 STUDYFORGE
+copyright: Copyright © 2026 STUDYFORGE · Rexify Studio
 directories:
   output: release
   buildResources: build

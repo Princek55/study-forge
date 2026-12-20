@@ -2,21 +2,27 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { App as CapApp } from '@capacitor/app';
 import { Capacitor } from '@capacitor/core';
 import type { User } from '@supabase/supabase-js';
-import { Flame, Menu, Search, X } from 'lucide-react';
+import { X } from 'lucide-react';
 import type { AuthUserProfile } from '@shared/types';
 import { LegacyMigrationModal } from '@/components/auth/LegacyMigrationModal';
 import { PasswordRecoveryModal } from '@/components/auth/PasswordRecoveryModal';
 import { GlobalSearchModal } from '@/components/layout/GlobalSearchModal';
 import { Sidebar } from '@/components/layout/Sidebar';
+import { TopHeader } from '@/components/layout/TopHeader';
 import { MiniTimerBar } from '@/components/timer/MiniTimerBar';
 import { TimerExpiredModal } from '@/components/timer/TimerExpiredModal';
+import { useCalendarReminders } from '@/hooks/useCalendarReminders';
+import { AboutPage } from '@/pages/AboutPage';
 import { ActiveRecallPage } from '@/pages/ActiveRecallPage';
 import { AiAssistantPage } from '@/pages/AiAssistantPage';
 import { AnalyticsPage } from '@/pages/AnalyticsPage';
 import { AuthPage } from '@/pages/AuthPage';
+import { CalendarPage } from '@/pages/CalendarPage';
 import { DashboardPage } from '@/pages/DashboardPage';
+import { DonatePage } from '@/pages/DonatePage';
 import { ExamPlannerPage } from '@/pages/ExamPlannerPage';
 import { FocusModePage } from '@/pages/FocusModePage';
+import { NotesPage } from '@/pages/NotesPage';
 import { RevisionCenterPage } from '@/pages/RevisionCenterPage';
 import { SettingsPage } from '@/pages/SettingsPage';
 import { SubjectsPage } from '@/pages/SubjectsPage';
@@ -30,6 +36,11 @@ import {
   usesExternalOAuthBrowser,
 } from '@/services/supabaseClient';
 import { useAppStore } from '@/stores/useAppStore';
+import {
+  applyThemeToDocument,
+  resolveEffectiveTheme,
+  useUiPreferences,
+} from '@/stores/useUiPreferences';
 
 function buildFallbackProfile(user: User): AuthUserProfile {
   const metaName =
@@ -60,11 +71,6 @@ function buildFallbackProfile(user: User): AuthUserProfile {
 export function App() {
   const {
     activeSection,
-    setSection,
-    setSearchOpen,
-    setMobileNavOpen,
-    overdueRevisionsCount,
-    dueTodayRevisionsCount,
     setActiveTimer,
     setExpiredModalOpen,
     setRevisionBadges,
@@ -82,9 +88,30 @@ export function App() {
     pushToast,
   } = useAppStore();
 
+  const { themeMode, setResolvedTheme } = useUiPreferences();
   const [configEpoch, setConfigEpoch] = useState(0);
   const activeWorkspaceUserIdRef = useRef<string | null>(null);
   const lastSyncedDataVersionRef = useRef<number>(0);
+
+  // Schedule local/browser calendar event reminders
+  useCalendarReminders();
+
+  // Apply theme & track OS preference when mode === 'system'
+  useEffect(() => {
+    const resolved = resolveEffectiveTheme(themeMode);
+    applyThemeToDocument(resolved);
+    setResolvedTheme(resolved);
+
+    if (themeMode !== 'system' || !window.matchMedia) return;
+    const mq = window.matchMedia('(prefers-color-scheme: light)');
+    const handler = (ev: MediaQueryListEvent) => {
+      const next = ev.matches ? 'light' : 'dark';
+      applyThemeToDocument(next);
+      setResolvedTheme(next);
+    };
+    mq.addEventListener('change', handler);
+    return () => mq.removeEventListener('change', handler);
+  }, [themeMode, setResolvedTheme]);
 
   const hydrateWorkspaceForUser = useCallback(
     async (user: User | null) => {
@@ -127,7 +154,6 @@ export function App() {
       bumpDataVersion();
       setAuthChecked(true);
 
-      // Fetch cloud profile in background (non-blocking for offline startup)
       const client = getSupabaseClient();
       if (client && navigator.onLine !== false) {
         void client
@@ -186,7 +212,8 @@ export function App() {
         }
       } else if (
         usesExternalOAuthBrowser() &&
-        (window.location.hash.includes('access_token') || window.location.search.includes('code='))
+        (window.location.hash.includes('access_token') ||
+          window.location.search.includes('code='))
       ) {
         void processUrl(window.location.href).then(() => {
           if (window.history?.replaceState) {
@@ -280,9 +307,9 @@ export function App() {
 
   if (!authChecked) {
     return (
-      <div className="flex h-screen w-screen flex-col items-center justify-center bg-[#0C0E14] text-[#E6E8F0]">
-        <div className="h-8 w-8 animate-spin rounded-full border-2 border-[#7C5CFC] border-t-transparent" />
-        <p className="mt-3 text-xs text-[#8C95AD]">Restoring secure workspace...</p>
+      <div className="neural-canvas-bg flex h-screen w-screen flex-col items-center justify-center text-[var(--text-primary)]">
+        <div className="h-9 w-9 animate-spin rounded-full border-2 border-[#7657D9] border-t-transparent" />
+        <p className="mt-3 text-xs text-[var(--text-muted)]">Restoring STUDYFORGE workspace...</p>
       </div>
     );
   }
@@ -293,16 +320,19 @@ export function App() {
         {toasts.map((t) => (
           <div
             key={t.id}
-            className={`flex items-center gap-3 rounded-xl border px-4 py-2.5 text-xs shadow-xl ${
+            className={`neural-glass flex items-center gap-3 rounded-xl px-4 py-2.5 text-xs shadow-xl ${
               t.kind === 'error'
-                ? 'border-rose-500/40 bg-[#1F141A] text-rose-200'
+                ? 'border-rose-500/45 text-rose-400'
                 : t.kind === 'success'
-                ? 'border-emerald-500/40 bg-[#121F1A] text-emerald-200'
-                : 'border-[#3B82F6]/40 bg-[#131926] text-[#DBEAFE]'
+                ? 'border-emerald-500/45 text-emerald-400'
+                : 'border-[#7397E8]/45 text-[var(--text-primary)]'
             }`}
           >
             <span>{t.message}</span>
-            <button onClick={() => dismissToast(t.id)} className="opacity-70 hover:opacity-100">
+            <button
+              onClick={() => dismissToast(t.id)}
+              className="opacity-70 hover:opacity-100"
+            >
               <X className="h-3.5 w-3.5" />
             </button>
           </div>
@@ -336,12 +366,20 @@ export function App() {
         return <FocusModePage />;
       case 'ai':
         return <AiAssistantPage />;
+      case 'notes':
+        return <NotesPage />;
+      case 'calendar':
+        return <CalendarPage />;
       case 'recall':
         return <ActiveRecallPage />;
       case 'analytics':
         return <AnalyticsPage />;
       case 'exams':
         return <ExamPlannerPage />;
+      case 'donate':
+        return <DonatePage />;
+      case 'about':
+        return <AboutPage />;
       case 'settings':
         return <SettingsPage />;
       default:
@@ -349,48 +387,14 @@ export function App() {
     }
   };
 
-  const revisionBadge = overdueRevisionsCount + dueTodayRevisionsCount;
-
   return (
-    <div className="flex h-screen w-screen overflow-hidden bg-[#0C0E14] text-[#E6E8F0]">
+    <div className="neural-canvas-bg flex h-screen w-screen overflow-hidden text-[var(--text-primary)]">
       <Sidebar />
 
       <div className="flex min-w-0 flex-1 flex-col overflow-hidden">
-        {/* Mobile header bar */}
-        <header className="flex shrink-0 items-center justify-between border-b border-[#23293B] bg-[#10131C] px-3.5 pt-[calc(0.65rem+env(safe-area-inset-top))] pb-2.5 md:hidden">
-          <div className="flex items-center gap-2.5">
-            <button
-              onClick={() => setMobileNavOpen(true)}
-              aria-label="Open navigation menu"
-              className="relative rounded-lg border border-[#252B3D] bg-[#161A27] p-2 text-[#CBD2E3]"
-            >
-              <Menu className="h-4 w-4" />
-              {revisionBadge > 0 && (
-                <span className="absolute -top-1 -right-1 h-2.5 w-2.5 rounded-full bg-rose-500" />
-              )}
-            </button>
-            <button
-              onClick={() => setSection('dashboard')}
-              className="flex items-center gap-2 text-left"
-            >
-              <span className="flex h-7 w-7 items-center justify-center rounded-lg border border-[#7C5CFC]/40 bg-[#7C5CFC]/15 text-[#A78BFA]">
-                <Flame className="h-3.5 w-3.5" />
-              </span>
-              <span className="text-sm font-bold tracking-wider text-white">STUDYFORGE</span>
-            </button>
-          </div>
-
-          <button
-            onClick={() => setSearchOpen(true)}
-            aria-label="Global search"
-            className="rounded-lg border border-[#252B3D] bg-[#161A27] p-2 text-[#CBD2E3]"
-          >
-            <Search className="h-4 w-4" />
-          </button>
-        </header>
-
+        <TopHeader />
         <MiniTimerBar />
-        <main className="flex-1 overflow-y-auto px-3.5 py-4 pb-[calc(1rem+env(safe-area-inset-bottom))] md:px-7 md:py-6">
+        <main className="flex-1 overflow-y-auto px-4 pt-2 pb-[calc(1.25rem+env(safe-area-inset-bottom))] md:px-7 md:pt-3">
           {renderSection()}
         </main>
       </div>

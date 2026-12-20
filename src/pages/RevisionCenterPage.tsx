@@ -56,8 +56,8 @@ export function RevisionCenterPage() {
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h1 className="text-xl font-semibold text-white">Revision Center</h1>
-          <p className="text-xs text-[#8C95AD]">
+          <h1 className="text-xl font-semibold text-[var(--text-primary)]">Revision Center</h1>
+          <p className="text-xs text-[var(--text-muted)]">
             Spaced Repetition Engine (+3d → +7d → +30d) · Overdue revisions are always surfaced and never skipped
           </p>
         </div>
@@ -69,7 +69,7 @@ export function RevisionCenterPage() {
           <span className="rounded-lg border border-amber-500/35 bg-amber-500/15 px-3 py-1.5 font-semibold text-amber-300 tabular-nums">
             Due Today: {counts.due_today}
           </span>
-          <span className="rounded-lg border border-[#2B3348] bg-[#131620] px-3 py-1.5 text-[#9BA4BA] tabular-nums">
+          <span className="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-card)] px-3 py-1.5 text-[var(--text-secondary)] tabular-nums">
             Upcoming: {counts.upcoming}
           </span>
         </div>
@@ -101,8 +101,8 @@ export function RevisionCenterPage() {
             onClick={() => setActiveTab(tab.id)}
             className={`rounded-lg border px-3 py-1.5 text-xs font-medium transition ${
               activeTab === tab.id
-                ? 'border-[#7C5CFC]/45 bg-[#7C5CFC]/15 text-white'
-                : 'border-[#252B3D] bg-[#131620] text-[#8C95AD] hover:text-white'
+                ? 'border-[#7657D9]/45 bg-[#7657D9]/15 text-white'
+                : 'border-[var(--border-subtle)] bg-[var(--bg-card)] text-[var(--text-muted)] hover:text-white'
             }`}
           >
             {tab.label}
@@ -128,11 +128,11 @@ export function RevisionCenterPage() {
                       style={{ backgroundColor: rev.subjectColor }}
                     />
                     <span className="text-sm font-semibold text-white">{rev.topicTitle}</span>
-                    <span className="rounded border border-[#2B3348] bg-[#1A1E2B] px-2 py-0.5 text-[11px] font-medium text-[#C4B5FD]">
+                    <span className="rounded border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-2 py-0.5 text-[11px] font-medium text-[#8E72F5]">
                       Revision #{rev.revisionNumber}
                     </span>
                     {rev.source === 'quiz_recommendation' && (
-                      <span className="rounded border border-[#3B82F6]/30 bg-[#3B82F6]/15 px-2 py-0.5 text-[10px] text-[#93C5FD]">
+                      <span className="rounded border border-[#7397E8]/30 bg-[#7397E8]/15 px-2 py-0.5 text-[10px] text-[#7397E8]">
                         Active Recall Recommended
                       </span>
                     )}
@@ -148,7 +148,7 @@ export function RevisionCenterPage() {
                     )}
                   </div>
 
-                  <div className="mt-1.5 flex flex-wrap gap-3 text-xs text-[#7E879F]">
+                  <div className="mt-1.5 flex flex-wrap gap-3 text-xs text-[var(--text-muted)]">
                     <span>{rev.subjectName}</span>
                     <span>Scheduled: {rev.scheduledDate}</span>
                     {rev.rescheduledCount > 0 && (
@@ -167,9 +167,9 @@ export function RevisionCenterPage() {
                         setRescheduleTarget(rev);
                         setNewDate(addDaysLocal(toLocalDateString(), 1));
                       }}
-                      className="flex items-center gap-1 rounded-lg border border-[#2C3349] bg-[#1A1E2B] px-3 py-1.5 text-xs font-medium text-[#D7DCE8] hover:border-[#49557A]"
+                      className="flex items-center gap-1 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-3 py-1.5 text-xs font-medium text-[var(--text-secondary)] hover:border-[var(--border-strong)]"
                     >
-                      <Calendar className="h-3.5 w-3.5 text-[#60A5FA]" /> Reschedule
+                      <Calendar className="h-3.5 w-3.5 text-[#7397E8]" /> Reschedule
                     </button>
                     <button
                       onClick={() => handleComplete(rev)}
@@ -190,10 +190,10 @@ export function RevisionCenterPage() {
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/65 p-4">
           <form
             onSubmit={handleReschedule}
-            className="w-full max-w-sm space-y-4 rounded-2xl border border-[#2D354B] bg-[#131620] p-6 shadow-2xl"
+            className="w-full max-w-sm space-y-4 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-card)] p-6 shadow-2xl"
           >
-            <h3 className="text-base font-semibold text-white">Reschedule Missed Revision</h3>
-            <p className="text-xs text-[#8C95AD]">
+            <h3 className="text-base font-semibold text-[var(--text-primary)]">Reschedule Missed Revision</h3>
+            <p className="text-xs text-[var(--text-muted)]">
               {rescheduleTarget.topicTitle} (Rev #{rescheduleTarget.revisionNumber})
             </p>
             <div className="flex gap-2">
@@ -206,36 +206,36 @@ export function RevisionCenterPage() {
                   type="button"
                   key={opt.label}
                   onClick={() => setNewDate(addDaysLocal(toLocalDateString(), opt.days))}
-                  className="flex-1 rounded-lg border border-[#2B3348] bg-[#1A1E2B] py-1.5 text-xs text-white hover:border-[#7C5CFC]"
+                  className="flex-1 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-elevated)] py-1.5 text-xs text-white hover:border-[#7657D9]"
                 >
                   {opt.label}
                 </button>
               ))}
             </div>
             <div>
-              <label className="block text-xs text-[#8C95AD]">New Revision Date</label>
+              <label className="block text-xs text-[var(--text-muted)]">New Revision Date</label>
               <input
                 type="date"
                 required
                 value={newDate}
                 onChange={(e) => setNewDate(e.target.value)}
-                className="mt-1 w-full rounded-lg border border-[#2B3348] bg-[#0D1017] px-3 py-2 text-sm text-white"
+                className="mt-1 w-full rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-input)] px-3 py-2 text-sm text-white"
               />
             </div>
-            <p className="text-[11px] text-[#7E879F]">
+            <p className="text-[11px] text-[var(--text-muted)]">
               Subsequent pending spaced revisions (+7d / +30d) will adjust automatically to preserve spacing.
             </p>
             <div className="flex justify-end gap-2">
               <button
                 type="button"
                 onClick={() => setRescheduleTarget(null)}
-                className="rounded-lg px-3 py-1.5 text-xs text-[#8C95AD] hover:text-white"
+                className="rounded-lg px-3 py-1.5 text-xs text-[var(--text-muted)] hover:text-white"
               >
                 Cancel
               </button>
               <button
                 type="submit"
-                className="rounded-lg bg-[#7C5CFC] px-4 py-1.5 text-xs font-semibold text-white"
+                className="rounded-lg bg-[#7657D9] px-4 py-1.5 text-xs font-semibold text-white"
               >
                 Save Schedule
               </button>

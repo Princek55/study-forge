@@ -42,9 +42,9 @@ export function GlobalSearchModal() {
   const iconFor = (type: GlobalSearchResult['type']) => {
     switch (type) {
       case 'subject':
-        return <BookOpen className="h-4 w-4 text-[#A78BFA]" />;
+        return <BookOpen className="h-4 w-4 text-[#8E72F5]" />;
       case 'topic':
-        return <Tag className="h-4 w-4 text-[#60A5FA]" />;
+        return <Tag className="h-4 w-4 text-[#7397E8]" />;
       case 'exam':
         return <GraduationCap className="h-4 w-4 text-amber-400" />;
       default:
@@ -54,25 +54,25 @@ export function GlobalSearchModal() {
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-start justify-center bg-black/65 px-3 pt-14 backdrop-blur-xs md:pt-20"
+      className="fixed inset-0 z-50 flex items-start justify-center bg-black/60 px-3 pt-14 backdrop-blur-xs md:pt-20"
       onClick={() => setSearchOpen(false)}
     >
       <div
-        className="w-full max-w-xl overflow-hidden rounded-xl border border-[#2C3349] bg-[#131620] shadow-2xl"
+        className="neural-card w-full max-w-xl overflow-hidden rounded-2xl shadow-2xl"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="flex items-center gap-3 border-b border-[#23293B] px-4 py-3">
-          <Search className="h-4 w-4 text-[#8C95AD]" />
+        <div className="flex items-center gap-3 border-b border-[var(--border-subtle)] px-4 py-3.5">
+          <Search className="h-4 w-4 text-[var(--text-muted)]" />
           <input
             autoFocus
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Search subjects, topics, exams, or saved notes..."
-            className="w-full bg-transparent text-sm text-white placeholder-[#6D768E] focus:outline-none"
+            className="w-full bg-transparent text-sm text-[var(--text-primary)] placeholder-[var(--text-muted)] focus:outline-none"
           />
           <button
             onClick={() => setSearchOpen(false)}
-            className="rounded p-1 text-[#7D869E] hover:bg-[#1E2436] hover:text-white"
+            className="rounded-lg p-1 text-[var(--text-muted)] hover:bg-[var(--bg-elevated)] hover:text-[var(--text-primary)]"
           >
             <X className="h-4 w-4" />
           </button>
@@ -80,11 +80,11 @@ export function GlobalSearchModal() {
 
         <div className="max-h-80 overflow-y-auto p-2">
           {!query.trim() ? (
-            <div className="px-4 py-8 text-center text-xs text-[#79829B]">
+            <div className="px-4 py-8 text-center text-xs text-[var(--text-muted)]">
               Type to search across all subjects, topics, exams, and notes.
             </div>
           ) : results.length === 0 ? (
-            <div className="px-4 py-8 text-center text-xs text-[#79829B]">
+            <div className="px-4 py-8 text-center text-xs text-[var(--text-muted)]">
               No matches found for &ldquo;{query}&rdquo;.
             </div>
           ) : (
@@ -95,16 +95,18 @@ export function GlobalSearchModal() {
                   setSection(item.section, item.subjectId ?? null);
                   setSearchOpen(false);
                 }}
-                className="flex w-full items-center justify-between rounded-lg px-3 py-2.5 text-left transition hover:bg-[#1B2030]"
+                className="flex w-full items-center justify-between rounded-xl px-3 py-2.5 text-left transition hover:bg-[var(--bg-elevated)]"
               >
                 <div className="flex items-center gap-3">
                   {iconFor(item.type)}
                   <div>
-                    <div className="text-sm font-medium text-white">{item.title}</div>
-                    <div className="text-xs text-[#838CA5]">{item.subtitle}</div>
+                    <div className="text-sm font-medium text-[var(--text-primary)]">
+                      {item.title}
+                    </div>
+                    <div className="text-xs text-[var(--text-muted)]">{item.subtitle}</div>
                   </div>
                 </div>
-                <span className="rounded border border-[#293044] bg-[#10131C] px-2 py-0.5 text-[10px] uppercase text-[#8892AA]">
+                <span className="rounded-md border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2 py-0.5 text-[10px] uppercase text-[var(--text-muted)]">
                   {item.type}
                 </span>
               </button>

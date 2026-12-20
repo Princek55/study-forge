@@ -8,6 +8,8 @@ import type {
   SyncStatusState,
 } from '@shared/types';
 
+export type AppNavSection = NavSection | 'calendar' | 'notes' | 'donate' | 'about';
+
 export interface ToastItem {
   id: number;
   kind: 'info' | 'success' | 'error';
@@ -15,7 +17,7 @@ export interface ToastItem {
 }
 
 interface AppStoreState {
-  activeSection: NavSection;
+  activeSection: AppNavSection;
   selectedSubjectId: number | null;
   searchOpen: boolean;
   mobileNavOpen: boolean;
@@ -32,7 +34,7 @@ interface AppStoreState {
   syncStatus: SyncStatusState;
   legacyMigration: LegacyMigrationSummary | null;
 
-  setSection: (section: NavSection, subjectId?: number | null) => void;
+  setSection: (section: AppNavSection, subjectId?: number | null) => void;
   setSearchOpen: (open: boolean) => void;
   setMobileNavOpen: (open: boolean) => void;
   setActiveTimer: (timer: ActiveTimerState | null) => void;

@@ -7,7 +7,6 @@ import {
   Cloud,
   Eye,
   EyeOff,
-  Flame,
   KeyRound,
   Layers,
   Loader2,
@@ -21,6 +20,7 @@ import {
   User,
   Monitor,
 } from 'lucide-react';
+import { NeuralLogoMark } from '@/components/neural/NeuralLogo';
 import {
   clearRuntimeSupabaseConfig,
   getAuthRedirectUrl,
@@ -351,12 +351,12 @@ export function AuthPage({ onConfigChanged }: AuthPageProps) {
           <section className="hidden flex-col justify-between rounded-3xl border border-[#1E2436] bg-gradient-to-br from-[#121625]/95 via-[#0E121E]/90 to-[#0C101B]/95 p-8 shadow-2xl lg:flex">
             <div>
               <div className="inline-flex items-center gap-3">
-                <div className="flex h-11 w-11 items-center justify-center rounded-2xl border border-[#8B5CF6]/40 bg-gradient-to-br from-[#8B5CF6]/25 to-[#3B82F6]/15 text-[#C4B5FD] shadow-lg shadow-[#7C5CFC]/15">
-                  <Flame className="h-5 w-5" />
-                </div>
+                <NeuralLogoMark size={44} />
                 <div>
                   <div className="text-base font-bold tracking-[0.18em] text-white">STUDYFORGE</div>
-                  <div className="text-[11px] font-medium text-[#8C95AD]">AI Personal Study OS</div>
+                  <div className="text-[11px] font-medium text-[#9299AA]">
+                    Think. Learn. Evolve. · Rexify Studio
+                  </div>
                 </div>
               </div>
 
@@ -408,12 +408,10 @@ export function AuthPage({ onConfigChanged }: AuthPageProps) {
           <section className="mx-auto flex w-full max-w-md flex-col justify-center lg:max-w-none">
             {/* Compact Mobile / Tablet Brand Header */}
             <div className="mb-5 flex flex-col items-center text-center lg:hidden">
-              <div className="flex h-12 w-12 items-center justify-center rounded-2xl border border-[#8B5CF6]/40 bg-gradient-to-br from-[#8B5CF6]/25 to-[#3B82F6]/15 text-[#C4B5FD] shadow-lg shadow-[#7C5CFC]/20">
-                <Flame className="h-6 w-6" />
-              </div>
+              <NeuralLogoMark size={48} />
               <h1 className="mt-3 text-lg font-bold tracking-[0.18em] text-white">STUDYFORGE</h1>
-              <p className="mt-1 text-xs text-[#8C95AD]">
-                Synced across Windows &amp; Android
+              <p className="mt-1 text-xs text-[#9299AA]">
+                Think. Learn. Evolve. · Rexify Studio
               </p>
             </div>
 

@@ -50,16 +50,16 @@ export function LegacyMigrationModal() {
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 backdrop-blur-xs">
-      <div className="w-full max-w-lg rounded-2xl border border-[#2B3348] bg-[#121622] p-6 shadow-2xl">
+      <div className="w-full max-w-lg rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-6 shadow-2xl">
         <div className="flex items-start gap-3">
-          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-[#7C5CFC]/40 bg-[#7C5CFC]/15 text-[#A78BFA]">
+          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-[#7657D9]/40 bg-[#7657D9]/15 text-[#8E72F5]">
             <Database className="h-5 w-5" />
           </div>
           <div>
-            <h2 className="text-base font-semibold text-white">
+            <h2 className="text-base font-semibold text-[var(--text-primary)]">
               Existing Local Study Data Detected
             </h2>
-            <p className="mt-1 text-xs leading-relaxed text-[#8C95AD]">
+            <p className="mt-1 text-xs leading-relaxed text-[var(--text-muted)]">
               We found existing STUDYFORGE data stored locally on this device. Would you like to
               import and sync it into{' '}
               <span className="font-medium text-white">{authUser.email}</span>?
@@ -67,34 +67,34 @@ export function LegacyMigrationModal() {
           </div>
         </div>
 
-        <div className="mt-4 grid grid-cols-3 gap-2.5 rounded-xl border border-[#202638] bg-[#0B0D13] p-3.5 text-center">
+        <div className="mt-4 grid grid-cols-3 gap-2.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-input)] p-3.5 text-center">
           <div>
             <div className="text-sm font-bold text-white">{legacyMigration.subjectsCount}</div>
-            <div className="text-[11px] text-[#7D869E]">Subjects</div>
+            <div className="text-[11px] text-[var(--text-muted)]">Subjects</div>
           </div>
           <div>
             <div className="text-sm font-bold text-white">{legacyMigration.topicsCount}</div>
-            <div className="text-[11px] text-[#7D869E]">Topics</div>
+            <div className="text-[11px] text-[var(--text-muted)]">Topics</div>
           </div>
           <div>
             <div className="text-sm font-bold text-white">{legacyMigration.sessionsCount}</div>
-            <div className="text-[11px] text-[#7D869E]">Study Sessions</div>
+            <div className="text-[11px] text-[var(--text-muted)]">Study Sessions</div>
           </div>
           <div>
             <div className="text-sm font-bold text-white">{legacyMigration.revisionsCount}</div>
-            <div className="text-[11px] text-[#7D869E]">Revisions</div>
+            <div className="text-[11px] text-[var(--text-muted)]">Revisions</div>
           </div>
           <div>
             <div className="text-sm font-bold text-white">{legacyMigration.examsCount}</div>
-            <div className="text-[11px] text-[#7D869E]">Exams</div>
+            <div className="text-[11px] text-[var(--text-muted)]">Exams</div>
           </div>
           <div>
             <div className="text-sm font-bold text-white">{legacyMigration.notesCount}</div>
-            <div className="text-[11px] text-[#7D869E]">Saved Notes</div>
+            <div className="text-[11px] text-[var(--text-muted)]">Saved Notes</div>
           </div>
         </div>
 
-        <div className="mt-4 flex items-center gap-2 text-[11px] text-[#8C95AD]">
+        <div className="mt-4 flex items-center gap-2 text-[11px] text-[var(--text-muted)]">
           <ShieldCheck className="h-4 w-4 shrink-0 text-emerald-400" />
           <span>
             Duplicate-safe UUID migration: your records stay private to your account and sync across
@@ -107,7 +107,7 @@ export function LegacyMigrationModal() {
             type="button"
             disabled={migrating}
             onClick={handleSkip}
-            className="rounded-xl border border-[#2B3348] bg-[#161A27] px-4 py-2 text-xs font-medium text-[#CBD2E3] hover:text-white disabled:opacity-50"
+            className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-4 py-2 text-xs font-medium text-[var(--text-secondary)] hover:text-white disabled:opacity-50"
           >
             Start Fresh (Skip)
           </button>

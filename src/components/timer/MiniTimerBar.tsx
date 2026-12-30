@@ -25,24 +25,24 @@ export function MiniTimerBar() {
   };
 
   return (
-    <div className="mx-4 mb-1 flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-[#7657D9]/30 bg-[var(--bg-card)] px-4 py-2 shadow-sm md:mx-7">
+    <div className="neural-card mx-4 mt-2 flex flex-wrap items-center justify-between gap-2 rounded-2xl px-4 py-2 md:mx-7">
       <div className="flex min-w-0 items-center gap-2.5">
         <span
-          className={`h-2 w-2 shrink-0 rounded-full ${
+          className={`h-2.5 w-2.5 shrink-0 rounded-full ${
             activeTimer.status === 'running'
-              ? 'animate-pulse bg-emerald-400'
+              ? 'animate-pulse bg-emerald-500'
               : activeTimer.status === 'expired'
-              ? 'bg-rose-400'
-              : 'bg-amber-400'
+              ? 'bg-rose-500'
+              : 'bg-amber-500'
           }`}
         />
-        <span className="truncate text-xs font-medium text-[var(--text-primary)]">
+        <span className="truncate text-xs font-semibold text-[var(--text-primary)]">
           {activeTimer.topicTitle}
         </span>
         <span className="hidden text-xs text-[var(--text-muted)] sm:inline">
           · {activeTimer.subjectName}
         </span>
-        <span className="hidden rounded-md border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2 py-0.5 text-[10px] uppercase text-[#7397E8] sm:inline">
+        <span className="hidden rounded-md border border-[var(--border-subtle)] bg-[var(--accent-soft)] px-2 py-0.5 text-[10px] font-semibold uppercase text-[var(--accent-text)] sm:inline">
           {activeTimer.mode === 'pomodoro'
             ? `Pomodoro (${activeTimer.pomodoroPhase.replace('_', ' ')})`
             : 'Topic Timer'}
@@ -50,21 +50,21 @@ export function MiniTimerBar() {
       </div>
 
       <div className="flex items-center gap-2 md:gap-2.5">
-        <span className="font-mono-timer text-sm font-semibold text-[var(--text-primary)]">
+        <span className="font-mono-timer text-sm font-bold text-[var(--text-primary)]">
           {formatSecondsClock(activeTimer.remainingSeconds)}
         </span>
 
         {activeTimer.status === 'expired' ? (
           <button
             onClick={() => setExpiredModalOpen(true)}
-            className="rounded-lg bg-[#7657D9] px-2.5 py-1 text-xs font-semibold text-white hover:bg-[#6747CC]"
+            className="sf-btn-primary rounded-lg px-3 py-1.5 text-xs"
           >
             Resolve Timer
           </button>
         ) : (
           <button
             onClick={togglePause}
-            className="flex items-center gap-1 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-2.5 py-1 text-xs text-[var(--text-primary)] hover:border-[#7657D9]/50"
+            className="sf-btn-secondary flex items-center gap-1 rounded-lg px-2.5 py-1.5 text-xs"
           >
             {activeTimer.status === 'running' ? (
               <Pause className="h-3.5 w-3.5" />
@@ -77,16 +77,17 @@ export function MiniTimerBar() {
 
         <button
           onClick={() => setSection('focus')}
-          className="flex items-center gap-1 rounded-lg border border-[#7657D9]/35 bg-[#7657D9]/15 px-2.5 py-1 text-xs font-medium text-[#8E72F5] hover:bg-[#7657D9]/25"
+          className="sf-btn-secondary flex items-center gap-1 rounded-lg px-2.5 py-1.5 text-xs font-semibold text-[var(--accent-text)]"
         >
           <Headphones className="h-3.5 w-3.5" />
-          Focus Room
+          Focus
         </button>
 
         <button
           onClick={stopTimer}
           title="Stop & save session"
-          className="rounded-lg p-1 text-[var(--text-muted)] hover:bg-[var(--bg-elevated)] hover:text-rose-400"
+          aria-label="Stop timer"
+          className="rounded-lg p-1.5 text-[var(--text-muted)] hover:bg-rose-50 hover:text-rose-600 dark:hover:bg-rose-500/15 dark:hover:text-rose-400"
         >
           <Square className="h-3.5 w-3.5" />
         </button>

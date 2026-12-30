@@ -6,6 +6,7 @@ import { X } from 'lucide-react';
 import type { AuthUserProfile } from '@shared/types';
 import { LegacyMigrationModal } from '@/components/auth/LegacyMigrationModal';
 import { PasswordRecoveryModal } from '@/components/auth/PasswordRecoveryModal';
+import { FloatingChatbot } from '@/components/chat/FloatingChatbot';
 import { GlobalSearchModal } from '@/components/layout/GlobalSearchModal';
 import { Sidebar } from '@/components/layout/Sidebar';
 import { TopHeader } from '@/components/layout/TopHeader';
@@ -29,6 +30,14 @@ import { SubjectsPage } from '@/pages/SubjectsPage';
 import { TodayStudyPage } from '@/pages/TodayStudyPage';
 import { WeeklyPlannerPage } from '@/pages/WeeklyPlannerPage';
 import { cloudSync } from '@/services/cloudSyncService';
+import {
+  clearCachedProfileOnExplicitSignOut,
+  getInitialOnlineStatus,
+  isOfflineLocalUser,
+  loadCachedUserProfile,
+  OFFLINE_LOCAL_USER_ID,
+  saveCachedUserProfile,
+} from '@/services/offlineCache';
 import {
   extractAuthErrorFromUrl,
   getSupabaseClient,
@@ -83,6 +92,7 @@ export function App() {
     setAuthChecked,
     setPasswordRecoveryOpen,
     setLegacyMigration,
+    setIsOnline,
     dataVersion,
     bumpDataVersion,
     pushToast,
@@ -96,6 +106,26 @@ export function App() {
   // Schedule local/browser calendar event reminders
   useCalendarReminders();
 
+  // Automatic online / offline connectivity detection
+  useEffect(() => {
+    setIsOnline(getInitialOnlineStatus());
+    const handleOnline = () => {
+      setIsOnline(true);
+      pushToast('success', 'Back online — syncing changes...');
+      void cloudSync.syncNow();
+    };
+    const handleOffline = () => {
+      setIsOnline(false);
+      pushToast('info', 'You are offline. Changes are saved safely on this device.');
+    };
+    window.addEventListener('online', handleOnline);
+    window.addEventListener('offline', handleOffline);
+    return () => {
+      window.removeEventListener('online', handleOnline);
+      window.removeEventListener('offline', handleOffline);
+    };
+  }, [pushToast, setIsOnline]);
+
   // Apply theme & track OS preference when mode === 'system'
   useEffect(() => {
     const resolved = resolveEffectiveTheme(themeMode);
@@ -103,9 +133,9 @@ export function App() {
     setResolvedTheme(resolved);
 
     if (themeMode !== 'system' || !window.matchMedia) return;
-    const mq = window.matchMedia('(prefers-color-scheme: light)');
+    const mq = window.matchMedia('(prefers-color-scheme: dark)');
     const handler = (ev: MediaQueryListEvent) => {
-      const next = ev.matches ? 'light' : 'dark';
+      const next = ev.matches ? 'dark' : 'light';
       applyThemeToDocument(next);
       setResolvedTheme(next);
     };
@@ -113,10 +143,11 @@ export function App() {
     return () => mq.removeEventListener('change', handler);
   }, [themeMode, setResolvedTheme]);
 
-  const hydrateWorkspaceForUser = useCallback(
-    async (user: User | null) => {
-      if (!user) {
+  const hydrateWorkspaceForProfile = useCallback(
+    async (profile: AuthUserProfile | null, syncWithCloud = true) => {
+      if (!profile) {
         cloudSync.stop();
+        clearCachedProfileOnExplicitSignOut();
         if (activeWorkspaceUserIdRef.current !== null) {
           await window.studyforge.switchUserWorkspace(null);
           activeWorkspaceUserIdRef.current = null;
@@ -129,19 +160,20 @@ export function App() {
         return;
       }
 
-      const fallbackProfile = buildFallbackProfile(user);
-      setAuthUser(fallbackProfile);
+      setAuthUser(profile);
+      saveCachedUserProfile(profile);
 
-      if (activeWorkspaceUserIdRef.current !== user.id) {
-        await window.studyforge.switchUserWorkspace(user.id);
-        activeWorkspaceUserIdRef.current = user.id;
+      if (activeWorkspaceUserIdRef.current !== profile.id) {
+        await window.studyforge.switchUserWorkspace(profile.id);
+        activeWorkspaceUserIdRef.current = profile.id;
       }
 
-      const [timer, settings, summary, legacy] = await Promise.all([
+      const [timer, settings, summary, legacy, outbox] = await Promise.all([
         window.studyforge.getTimerState(),
         window.studyforge.getSettings(),
         window.studyforge.getDashboardSummary(),
         window.studyforge.inspectLegacyData(),
+        window.studyforge.syncGetOutbox().catch(() => []),
       ]);
 
       setActiveTimer(timer);
@@ -151,30 +183,39 @@ export function App() {
       setSettings(settings);
       setRevisionBadges(summary.overdueRevisionsCount, summary.dueTodayRevisionsCount);
       setLegacyMigration(legacy);
+      useAppStore.getState().setSyncStatus({
+        status:
+          isOfflineLocalUser(profile.id) || navigator.onLine === false ? 'offline' : 'idle',
+        pendingCount: outbox.length,
+      });
       bumpDataVersion();
       setAuthChecked(true);
 
-      const client = getSupabaseClient();
-      if (client && navigator.onLine !== false) {
-        void client
-          .from('user_profiles')
-          .select('full_name, avatar_url, plan_tier, timezone')
-          .eq('id', user.id)
-          .maybeSingle()
-          .then(({ data }) => {
-            if (data) {
-              setAuthUser({
-                ...fallbackProfile,
-                fullName: data.full_name || fallbackProfile.fullName,
-                avatarUrl: data.avatar_url ?? fallbackProfile.avatarUrl,
-                planTier: (data.plan_tier as AuthUserProfile['planTier']) ?? 'free',
-                timezone: data.timezone || fallbackProfile.timezone,
-              });
-            }
-          });
+      if (syncWithCloud && !isOfflineLocalUser(profile.id) && navigator.onLine !== false) {
+        const client = getSupabaseClient();
+        if (client) {
+          void client
+            .from('user_profiles')
+            .select('full_name, avatar_url, plan_tier, timezone')
+            .eq('id', profile.id)
+            .maybeSingle()
+            .then(({ data }) => {
+              if (data) {
+                const updated: AuthUserProfile = {
+                  ...profile,
+                  fullName: data.full_name || profile.fullName,
+                  avatarUrl: data.avatar_url ?? profile.avatarUrl,
+                  planTier: (data.plan_tier as AuthUserProfile['planTier']) ?? 'free',
+                  timezone: data.timezone || profile.timezone,
+                };
+                setAuthUser(updated);
+                saveCachedUserProfile(updated);
+              }
+            });
+        }
       }
 
-      cloudSync.start(user.id);
+      cloudSync.start(profile.id);
     },
     [
       bumpDataVersion,
@@ -188,7 +229,18 @@ export function App() {
     ]
   );
 
-  // Auth initialization, deep link callback handling, and session change listener
+  const hydrateWorkspaceForUser = useCallback(
+    async (user: User | null) => {
+      if (!user) {
+        await hydrateWorkspaceForProfile(null, false);
+        return;
+      }
+      await hydrateWorkspaceForProfile(buildFallbackProfile(user), true);
+    },
+    [hydrateWorkspaceForProfile]
+  );
+
+  // Auth initialization, offline workspace fallback, deep link callback handling
   useEffect(() => {
     let mounted = true;
     const client = getSupabaseClient();
@@ -227,18 +279,42 @@ export function App() {
       void processUrl(url);
     });
 
+    const cachedProfile = loadCachedUserProfile();
+
+    // Always restore cached workspace IMMEDIATELY if the user signed in once:
+    // never block startup on internet or ask to sign in again when offline.
+    if (cachedProfile) {
+      void hydrateWorkspaceForProfile(cachedProfile, navigator.onLine !== false);
+    }
+
     if (!client) {
-      void hydrateWorkspaceForUser(null);
+      if (!cachedProfile) {
+        void hydrateWorkspaceForProfile(null, false);
+      }
       return () => {
         mounted = false;
         offDeepLink();
       };
     }
 
-    void client.auth.getSession().then(({ data }) => {
-      if (!mounted) return;
-      void hydrateWorkspaceForUser(data.session?.user ?? null);
-    });
+    // Background session check only — never auto-logs out a previously signed-in user
+    // when offline or when a token refresh fails without internet access.
+    void client.auth
+      .getSession()
+      .then(({ data }) => {
+        if (!mounted) return;
+        if (data.session?.user) {
+          void hydrateWorkspaceForUser(data.session.user);
+        } else if (!cachedProfile) {
+          void hydrateWorkspaceForProfile(null, false);
+        }
+      })
+      .catch(() => {
+        if (!mounted) return;
+        if (!cachedProfile) {
+          void hydrateWorkspaceForProfile(null, false);
+        }
+      });
 
     const {
       data: { subscription },
@@ -247,7 +323,16 @@ export function App() {
       if (event === 'PASSWORD_RECOVERY') {
         setPasswordRecoveryOpen(true);
       }
-      void hydrateWorkspaceForUser(session?.user ?? null);
+      if (event === 'SIGNED_OUT') {
+        // Only exit workspace if the user explicitly clicked Sign Out (which clears cachedProfile)
+        if (!loadCachedUserProfile()) {
+          void hydrateWorkspaceForProfile(null, false);
+        }
+        return;
+      }
+      if (session?.user) {
+        void hydrateWorkspaceForUser(session.user);
+      }
     });
 
     return () => {
@@ -255,7 +340,7 @@ export function App() {
       offDeepLink();
       subscription.unsubscribe();
     };
-  }, [configEpoch, hydrateWorkspaceForUser, pushToast, setPasswordRecoveryOpen]);
+  }, [configEpoch, hydrateWorkspaceForProfile, hydrateWorkspaceForUser, pushToast, setPasswordRecoveryOpen]);
 
   // Timer IPC events
   useEffect(() => {
@@ -285,11 +370,14 @@ export function App() {
     }
   }, [authUser, dataVersion]);
 
+  // Android hardware back button handling
   useEffect(() => {
     if (!Capacitor.isNativePlatform()) return;
     const listenerPromise = CapApp.addListener('backButton', () => {
       const state = useAppStore.getState();
-      if (state.searchOpen) {
+      if (state.chatOpen) {
+        state.setChatOpen(false);
+      } else if (state.searchOpen) {
         state.setSearchOpen(false);
       } else if (state.mobileNavOpen) {
         state.setMobileNavOpen(false);
@@ -307,30 +395,33 @@ export function App() {
 
   if (!authChecked) {
     return (
-      <div className="neural-canvas-bg flex h-screen w-screen flex-col items-center justify-center text-[var(--text-primary)]">
-        <div className="h-9 w-9 animate-spin rounded-full border-2 border-[#7657D9] border-t-transparent" />
-        <p className="mt-3 text-xs text-[var(--text-muted)]">Restoring STUDYFORGE workspace...</p>
+      <div className="neural-canvas-bg flex h-[100dvh] w-screen flex-col items-center justify-center text-[var(--text-primary)]">
+        <div className="h-9 w-9 animate-spin rounded-full border-2 border-[var(--accent-primary)] border-t-transparent" />
+        <p className="mt-3 text-xs font-medium text-[var(--text-muted)]">
+          Restoring STUDYFORGE workspace...
+        </p>
       </div>
     );
   }
 
   const toastStack =
     toasts.length > 0 ? (
-      <div className="fixed right-3 bottom-[calc(0.75rem+env(safe-area-inset-bottom))] z-50 flex max-w-[calc(100vw-1.5rem)] flex-col gap-2 md:right-5 md:bottom-5">
+      <div className="fixed right-3 bottom-[calc(5.25rem+env(safe-area-inset-bottom))] z-[60] flex max-w-[calc(100vw-1.5rem)] flex-col gap-2 md:right-5 md:bottom-24">
         {toasts.map((t) => (
           <div
             key={t.id}
-            className={`neural-glass flex items-center gap-3 rounded-xl px-4 py-2.5 text-xs shadow-xl ${
+            className={`neural-card sf-modal-in flex items-center gap-3 rounded-xl px-4 py-2.5 text-xs font-medium shadow-lg ${
               t.kind === 'error'
-                ? 'border-rose-500/45 text-rose-400'
+                ? 'border-rose-200 bg-rose-50 text-rose-800 dark:border-rose-500/40 dark:bg-[#2a151b] dark:text-rose-200'
                 : t.kind === 'success'
-                ? 'border-emerald-500/45 text-emerald-400'
-                : 'border-[#7397E8]/45 text-[var(--text-primary)]'
+                ? 'border-emerald-200 bg-emerald-50 text-emerald-800 dark:border-emerald-500/40 dark:bg-[#102922] dark:text-emerald-200'
+                : 'border-[var(--border-strong)] bg-[var(--bg-card)] text-[var(--text-primary)]'
             }`}
           >
             <span>{t.message}</span>
             <button
               onClick={() => dismissToast(t.id)}
+              aria-label="Dismiss notification"
               className="opacity-70 hover:opacity-100"
             >
               <X className="h-3.5 w-3.5" />
@@ -343,7 +434,24 @@ export function App() {
   if (!authUser) {
     return (
       <>
-        <AuthPage onConfigChanged={() => setConfigEpoch((c) => c + 1)} />
+        <AuthPage
+          onConfigChanged={() => setConfigEpoch((c) => c + 1)}
+          onContinueOffline={() => {
+            const existing = loadCachedUserProfile();
+            const offlineProfile: AuthUserProfile = existing ?? {
+              id: OFFLINE_LOCAL_USER_ID,
+              email: 'offline@local.device',
+              fullName: 'Offline Learner',
+              avatarUrl: null,
+              planTier: 'free',
+              timezone: Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC',
+              emailConfirmed: false,
+              createdAt: new Date().toISOString(),
+            };
+            void hydrateWorkspaceForProfile(offlineProfile, false);
+            pushToast('info', 'Offline mode active. Your study data is stored on this device.');
+          }}
+        />
         <PasswordRecoveryModal />
         {toastStack}
       </>
@@ -388,17 +496,20 @@ export function App() {
   };
 
   return (
-    <div className="neural-canvas-bg flex h-screen w-screen overflow-hidden text-[var(--text-primary)]">
+    <div className="neural-canvas-bg flex h-[100dvh] w-screen overflow-hidden text-[var(--text-primary)]">
       <Sidebar />
 
       <div className="flex min-w-0 flex-1 flex-col overflow-hidden">
         <TopHeader />
         <MiniTimerBar />
-        <main className="flex-1 overflow-y-auto px-4 pt-2 pb-[calc(1.25rem+env(safe-area-inset-bottom))] md:px-7 md:pt-3">
-          {renderSection()}
+        <main className="flex-1 overflow-y-auto px-4 pt-3 pb-[calc(5.25rem+env(safe-area-inset-bottom))] md:px-7 md:pt-4 md:pb-24">
+          <div key={activeSection} className="animate-neural-fade-up h-full">
+            {renderSection()}
+          </div>
         </main>
       </div>
 
+      <FloatingChatbot />
       <GlobalSearchModal />
       <TimerExpiredModal />
       <PasswordRecoveryModal />

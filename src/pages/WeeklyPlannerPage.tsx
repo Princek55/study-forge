@@ -74,19 +74,19 @@ export function WeeklyPlannerPage() {
         <div className="flex flex-wrap items-center gap-2">
           <button
             onClick={() => setWeekRef(addDaysLocal(weekRef, -7))}
-            className="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-card)] px-3 py-1.5 text-xs text-white hover:border-[var(--border-strong)]"
+            className="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-card)] px-3 py-1.5 text-xs text-[var(--text-primary)] hover:border-[var(--border-strong)]"
           >
             ← Prev Week
           </button>
           <button
             onClick={() => setWeekRef(toLocalDateString())}
-            className="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-card)] px-3 py-1.5 text-xs text-[#7397E8]"
+            className="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-card)] px-3 py-1.5 text-xs text-[#0284C7]"
           >
             This Week
           </button>
           <button
             onClick={() => setWeekRef(addDaysLocal(weekRef, 7))}
-            className="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-card)] px-3 py-1.5 text-xs text-white hover:border-[var(--border-strong)]"
+            className="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-card)] px-3 py-1.5 text-xs text-[var(--text-primary)] hover:border-[var(--border-strong)]"
           >
             Next Week →
           </button>
@@ -102,11 +102,11 @@ export function WeeklyPlannerPage() {
       {/* Quick schedule form */}
       <Card className="p-4">
         <form onSubmit={handleAssign} className="flex flex-wrap items-center gap-3">
-          <CalendarPlus className="h-4 w-4 text-[#8E72F5]" />
+          <CalendarPlus className="h-4 w-4 text-[#0369A1]" />
           <select
             value={assignTopicId}
             onChange={(e) => setAssignTopicId(e.target.value ? Number(e.target.value) : '')}
-            className="min-w-64 flex-1 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-input)] px-3 py-2 text-xs text-white"
+            className="min-w-64 flex-1 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-input)] px-3 py-2 text-xs text-[var(--text-primary)]"
           >
             <option value="">Select pending topic to plan...</option>
             {topics.map((t) => (
@@ -119,12 +119,12 @@ export function WeeklyPlannerPage() {
             type="date"
             value={assignDate}
             onChange={(e) => setAssignDate(e.target.value)}
-            className="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-input)] px-3 py-2 text-xs text-white"
+            className="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-input)] px-3 py-2 text-xs text-[var(--text-primary)]"
           />
           <button
             type="submit"
             disabled={!assignTopicId}
-            className="rounded-lg bg-[#7657D9] px-4 py-2 text-xs font-semibold text-white disabled:opacity-40"
+            className="rounded-lg bg-[#0284C7] px-4 py-2 text-xs font-semibold text-white disabled:opacity-40"
           >
             Add to Plan
           </button>
@@ -152,7 +152,7 @@ export function WeeklyPlannerPage() {
               )}
               <button
                 onClick={() => setRecoveryOpen(false)}
-                className="rounded px-2 py-1 text-xs text-[var(--text-muted)] hover:text-white"
+                className="rounded px-2 py-1 text-xs text-[var(--text-muted)] hover:text-[var(--text-primary)]"
               >
                 Close
               </button>
@@ -169,13 +169,13 @@ export function WeeklyPlannerPage() {
                   className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3.5 py-2.5 text-xs"
                 >
                   <div>
-                    <span className="font-semibold text-white">{item.topicTitle}</span>{' '}
+                    <span className="font-semibold text-[var(--text-primary)]">{item.topicTitle}</span>{' '}
                     <span className="text-[var(--text-muted)]">({item.subjectName})</span>
                     <div className="text-[11px] text-amber-300/80">{item.reason}</div>
                   </div>
                   <div className="flex items-center gap-2">
                     <PriorityBadge priority={item.priority} />
-                    <span className="rounded bg-[var(--bg-elevated)] px-2 py-1 font-medium text-[#7397E8]">
+                    <span className="rounded bg-[var(--bg-elevated)] px-2 py-1 font-medium text-[#0284C7]">
                       Suggested: {item.suggestedDate} ({item.plannedMinutes}m)
                     </span>
                   </div>
@@ -196,16 +196,16 @@ export function WeeklyPlannerPage() {
           return (
             <Card
               key={dateStr}
-              className={`p-4 ${isToday ? 'border-[#7657D9]/50 bg-[var(--bg-card)]' : ''}`}
+              className={`p-4 ${isToday ? 'border-[#0284C7]/50 bg-[var(--bg-card)]' : ''}`}
             >
               <div className="mb-3 flex items-center justify-between border-b border-[var(--border-subtle)] pb-2">
                 <div>
-                  <div className="text-xs font-semibold text-white">
+                  <div className="text-xs font-semibold text-[var(--text-primary)]">
                     {dayNames[idx]} {isToday ? '· Today' : ''}
                   </div>
                   <div className="text-[11px] text-[var(--text-muted)]">{dateStr}</div>
                 </div>
-                <span className="rounded bg-[var(--bg-elevated)] px-2 py-0.5 text-[11px] font-medium text-[#7397E8] tabular-nums">
+                <span className="rounded bg-[var(--bg-elevated)] px-2 py-0.5 text-[11px] font-medium text-[#0284C7] tabular-nums">
                   {formatMinutesReadable(totalMins)}
                 </span>
               </div>
@@ -220,7 +220,7 @@ export function WeeklyPlannerPage() {
                       className="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-2.5 text-xs"
                     >
                       <div className="flex items-start justify-between gap-2">
-                        <span className="font-medium text-white">{p.topicTitle}</span>
+                        <span className="font-medium text-[var(--text-primary)]">{p.topicTitle}</span>
                         <button
                           onClick={async () => {
                             await window.studyforge.deleteStudyPlan(p.id);

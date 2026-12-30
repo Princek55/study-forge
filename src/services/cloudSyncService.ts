@@ -1,6 +1,7 @@
 import type { RealtimeChannel, SupabaseClient } from '@supabase/supabase-js';
 import type { SyncOutboxPayload, SyncTableName } from '@shared/types';
 import { useAppStore } from '@/stores/useAppStore';
+import { isOfflineLocalUser } from './offlineCache';
 import { getSupabaseClient } from './supabaseClient';
 
 const REMOTE_TABLE_MAP: Record<SyncTableName, string> = {
@@ -51,6 +52,16 @@ class CloudSyncEngine {
   private focusHandler: (() => void) | null = null;
 
   start(userId: string): void {
+    // Anonymous local-only offline workspace does not sync until the user signs in
+    if (isOfflineLocalUser(userId)) {
+      this.stop();
+      useAppStore.getState().setSyncStatus({
+        status: 'offline',
+        pendingCount: 0,
+        errorMessage: null,
+      });
+      return;
+    }
     if (this.userId === userId) return;
     this.stop();
     this.userId = userId;
@@ -170,7 +181,7 @@ class CloudSyncEngine {
   }
 
   async syncNow(): Promise<void> {
-    if (!this.userId) return;
+    if (!this.userId || isOfflineLocalUser(this.userId)) return;
     if (this.syncInFlight) {
       return this.syncInFlight;
     }
@@ -191,6 +202,20 @@ class CloudSyncEngine {
     this.syncInFlight = (async () => {
       useAppStore.getState().setSyncStatus({ status: 'syncing', errorMessage: null });
       try {
+        // Verify we have a usable cloud session token before pushing/pulling;
+        // if offline refresh failed, keep local changes safely queued without logging out.
+        const { data: sessionData } = await client.auth.getSession();
+        if (!sessionData.session?.access_token) {
+          const outbox = await window.studyforge.syncGetOutbox().catch(() => []);
+          useAppStore.getState().setSyncStatus({
+            status: 'offline',
+            pendingCount: outbox.length,
+            errorMessage: 'Changes saved locally — sign in online to sync.',
+          });
+          return;
+        }
+
+        const pendingBefore = await window.studyforge.syncGetOutbox();
         await this.pushLocalChanges(client, activeUserId);
         const applied = await this.pullRemoteChanges(client, activeUserId);
         const remaining = await window.studyforge.syncGetOutbox();
@@ -201,6 +226,15 @@ class CloudSyncEngine {
           pendingCount: remaining.length,
           errorMessage: null,
         });
+
+        if (pendingBefore.length > 0 && remaining.length === 0) {
+          useAppStore
+            .getState()
+            .pushToast(
+              'success',
+              `Uploaded ${pendingBefore.length} offline change${pendingBefore.length === 1 ? '' : 's'} to cloud.`
+            );
+        }
 
         if (applied > 0) {
           const settings = await window.studyforge.getSettings();

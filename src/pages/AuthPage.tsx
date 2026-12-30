@@ -37,6 +37,7 @@ type AuthMode = 'login' | 'register' | 'forgot' | 'verify_pending';
 
 interface AuthPageProps {
   onConfigChanged?: () => void;
+  onContinueOffline?: () => void;
 }
 
 const HIGHLIGHTS = [
@@ -88,7 +89,7 @@ function GitHubIcon() {
   );
 }
 
-export function AuthPage({ onConfigChanged }: AuthPageProps) {
+export function AuthPage({ onConfigChanged, onContinueOffline }: AuthPageProps) {
   const [mode, setMode] = useState<AuthMode>('login');
   const [fullName, setFullName] = useState('');
   const [email, setEmail] = useState('');
@@ -327,59 +328,45 @@ export function AuthPage({ onConfigChanged }: AuthPageProps) {
   };
 
   const inputClass =
-    'min-h-[42px] w-full rounded-xl border border-[#242B3E] bg-[#0B0E16] py-2.5 pr-3.5 pl-10 text-sm text-white placeholder:text-[#5C657D] transition focus:border-[#8B5CF6] focus:ring-2 focus:ring-[#8B5CF6]/20 focus:outline-none sm:text-xs';
+    'neural-input min-h-[44px] w-full rounded-xl py-2.5 pr-3.5 pl-10 text-sm sm:text-xs';
 
   return (
-    <div className="relative h-dvh w-screen overflow-y-auto bg-[#090B11] text-[#E6E8F0]">
-      {/* Ambient lighting + subtle grid */}
-      <div className="pointer-events-none fixed inset-0 overflow-hidden">
-        <div
-          className="absolute inset-0 opacity-[0.035]"
-          style={{
-            backgroundImage:
-              'linear-gradient(to right, #94A3B8 1px, transparent 1px), linear-gradient(to bottom, #94A3B8 1px, transparent 1px)',
-            backgroundSize: '40px 40px',
-          }}
-        />
-        <div className="absolute -top-40 -left-24 h-[28rem] w-[28rem] rounded-full bg-[#7C5CFC]/20 blur-[130px]" />
-        <div className="absolute -right-24 -bottom-40 h-[26rem] w-[26rem] rounded-full bg-[#3B82F6]/15 blur-[130px]" />
-      </div>
-
+    <div className="neural-canvas-bg relative h-[100dvh] w-screen overflow-y-auto text-[var(--text-primary)]">
       <div className="relative z-10 mx-auto flex min-h-full w-full max-w-5xl items-center justify-center px-4 pt-[calc(1.25rem+env(safe-area-inset-top))] pb-[calc(1.5rem+env(safe-area-inset-bottom))] sm:px-6 lg:px-8">
         <div className="grid w-full items-stretch gap-6 lg:grid-cols-[1.08fr_0.92fr] lg:gap-8">
           {/* Desktop Brand / Value Panel */}
-          <section className="hidden flex-col justify-between rounded-3xl border border-[#1E2436] bg-gradient-to-br from-[#121625]/95 via-[#0E121E]/90 to-[#0C101B]/95 p-8 shadow-2xl lg:flex">
+          <section className="neural-card hidden flex-col justify-between rounded-3xl p-8 lg:flex">
             <div>
               <div className="inline-flex items-center gap-3">
                 <NeuralLogoMark size={44} />
                 <div>
-                  <div className="text-base font-bold tracking-[0.18em] text-white">STUDYFORGE</div>
-                  <div className="text-[11px] font-medium text-[#9299AA]">
+                  <div className="text-base font-bold tracking-[0.18em] text-[var(--text-primary)]">STUDYFORGE</div>
+                  <div className="text-[11px] font-medium text-[var(--text-muted)]">
                     Think. Learn. Evolve. · Rexify Studio
                   </div>
                 </div>
               </div>
 
-              <h1 className="mt-10 text-3xl leading-[1.15] font-bold tracking-tight text-white">
+              <h1 className="mt-10 text-3xl leading-[1.15] font-bold tracking-tight text-[var(--text-primary)]">
                 Deep focus, smarter revisions, synced everywhere.
               </h1>
-              <p className="mt-3 max-w-md text-sm leading-relaxed text-[#94A0B8]">
+              <p className="mt-3 max-w-md text-sm leading-relaxed text-[var(--text-muted)]">
                 Plan your syllabus, run distraction-free study sessions, and keep your entire
-                workspace updated in real time between Windows and Android.
+                workspace available both offline and across Windows and Android.
               </p>
 
               <div className="mt-8 space-y-3">
                 {HIGHLIGHTS.map(({ icon: Icon, title, description }) => (
                   <div
                     key={title}
-                    className="flex items-start gap-3.5 rounded-2xl border border-[#1F263A] bg-[#131826]/70 p-3.5"
+                    className="flex items-start gap-3.5 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-3.5"
                   >
-                    <div className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-xl border border-[#7C5CFC]/25 bg-[#7C5CFC]/12 text-[#A78BFA]">
+                    <div className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-[var(--accent-soft)] text-[var(--accent-primary)]">
                       <Icon className="h-4 w-4" />
                     </div>
                     <div className="min-w-0">
-                      <div className="text-xs font-semibold text-white">{title}</div>
-                      <div className="mt-0.5 text-[11px] leading-relaxed text-[#8490A8]">
+                      <div className="text-xs font-semibold text-[var(--text-primary)]">{title}</div>
+                      <div className="mt-0.5 text-[11px] leading-relaxed text-[var(--text-muted)]">
                         {description}
                       </div>
                     </div>
@@ -388,18 +375,18 @@ export function AuthPage({ onConfigChanged }: AuthPageProps) {
               </div>
             </div>
 
-            <div className="mt-8 flex flex-wrap items-center gap-2 border-t border-[#1B2234] pt-5 text-[11px] text-[#8490A8]">
-              <span className="inline-flex items-center gap-1.5 rounded-full border border-[#232B42] bg-[#121725] px-2.5 py-1">
-                <Monitor className="h-3 w-3 text-[#A78BFA]" />
+            <div className="mt-8 flex flex-wrap items-center gap-2 border-t border-[var(--border-subtle)] pt-5 text-[11px] text-[var(--text-muted)]">
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2.5 py-1">
+                <Monitor className="h-3 w-3 text-[var(--accent-primary)]" />
                 Windows Desktop
               </span>
-              <span className="inline-flex items-center gap-1.5 rounded-full border border-[#232B42] bg-[#121725] px-2.5 py-1">
-                <Smartphone className="h-3 w-3 text-[#60A5FA]" />
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2.5 py-1">
+                <Smartphone className="h-3 w-3 text-[var(--accent-primary)]" />
                 Android Mobile
               </span>
-              <span className="inline-flex items-center gap-1.5 rounded-full border border-[#232B42] bg-[#121725] px-2.5 py-1">
-                <ShieldCheck className="h-3 w-3 text-emerald-400" />
-                RLS Encrypted
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2.5 py-1">
+                <ShieldCheck className="h-3 w-3 text-emerald-600 dark:text-emerald-400" />
+                Offline Ready
               </span>
             </div>
           </section>
@@ -409,29 +396,29 @@ export function AuthPage({ onConfigChanged }: AuthPageProps) {
             {/* Compact Mobile / Tablet Brand Header */}
             <div className="mb-5 flex flex-col items-center text-center lg:hidden">
               <NeuralLogoMark size={48} />
-              <h1 className="mt-3 text-lg font-bold tracking-[0.18em] text-white">STUDYFORGE</h1>
-              <p className="mt-1 text-xs text-[#9299AA]">
+              <h1 className="mt-3 text-lg font-bold tracking-[0.18em] text-[var(--text-primary)]">STUDYFORGE</h1>
+              <p className="mt-1 text-xs text-[var(--text-muted)]">
                 Think. Learn. Evolve. · Rexify Studio
               </p>
             </div>
 
-            <div className="rounded-3xl border border-[#232A3E] bg-[#111522]/95 p-5 shadow-2xl shadow-black/40 backdrop-blur-xl sm:p-7">
+            <div className="neural-card rounded-3xl p-5 sm:p-7">
               {/* Top Connection Status Bar */}
-              <div className="mb-5 flex items-center justify-between gap-2 border-b border-[#1D2336] pb-3.5">
+              <div className="mb-5 flex items-center justify-between gap-2 border-b border-[var(--border-subtle)] pb-3.5">
                 <div className="flex min-w-0 items-center gap-2">
                   <span
                     className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full border ${
                       publicConfig.source !== 'unconfigured'
-                        ? 'border-emerald-500/30 bg-emerald-500/10 text-emerald-400'
-                        : 'border-amber-500/30 bg-amber-500/10 text-amber-400'
+                        ? 'border-emerald-200 bg-emerald-50 text-emerald-700 dark:border-emerald-500/30 dark:bg-emerald-500/10 dark:text-emerald-400'
+                        : 'border-amber-200 bg-amber-50 text-amber-700 dark:border-amber-500/30 dark:bg-amber-500/10 dark:text-amber-400'
                     }`}
                   >
                     <Cloud className="h-3.5 w-3.5" />
                   </span>
-                  <span className="truncate text-[11px] font-medium text-[#A2ACC3]">
+                  <span className="truncate text-[11px] font-medium text-[var(--text-secondary)]">
                     {publicConfig.source !== 'unconfigured'
                       ? 'Cloud Sync Ready'
-                      : 'Supabase Setup Required'}
+                      : 'Cloud Setup Optional'}
                   </span>
                 </div>
 
@@ -439,7 +426,7 @@ export function AuthPage({ onConfigChanged }: AuthPageProps) {
                   <button
                     type="button"
                     onClick={() => setShowSetup((v) => !v)}
-                    className="inline-flex shrink-0 items-center gap-1 rounded-lg border border-[#262E44] bg-[#161B2B] px-2.5 py-1 text-[11px] font-medium text-[#B3BCD3] transition hover:border-[#8B5CF6]/50 hover:text-white"
+                    className="sf-btn-secondary inline-flex shrink-0 items-center gap-1 rounded-lg px-2.5 py-1 text-[11px]"
                   >
                     <Settings2 className="h-3 w-3" />
                     {showSetup ? 'Done' : 'Configure'}
@@ -451,9 +438,9 @@ export function AuthPage({ onConfigChanged }: AuthPageProps) {
               {errorMsg && (
                 <div
                   role="alert"
-                  className="mb-4 flex items-start gap-2.5 rounded-2xl border border-rose-500/35 bg-rose-500/10 px-3.5 py-2.5 text-xs leading-relaxed text-rose-200"
+                  className="mb-4 flex items-start gap-2.5 rounded-2xl border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-xs leading-relaxed text-rose-800 dark:border-rose-500/35 dark:bg-rose-500/10 dark:text-rose-200"
                 >
-                  <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-rose-400" />
+                  <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-rose-600 dark:text-rose-400" />
                   <span>{errorMsg}</span>
                 </div>
               )}
@@ -461,9 +448,9 @@ export function AuthPage({ onConfigChanged }: AuthPageProps) {
               {infoMsg && (
                 <div
                   role="status"
-                  className="mb-4 flex items-start gap-2.5 rounded-2xl border border-emerald-500/35 bg-emerald-500/10 px-3.5 py-2.5 text-xs leading-relaxed text-emerald-200"
+                  className="mb-4 flex items-start gap-2.5 rounded-2xl border border-emerald-200 bg-emerald-50 px-3.5 py-2.5 text-xs leading-relaxed text-emerald-800 dark:border-emerald-500/35 dark:bg-emerald-500/10 dark:text-emerald-200"
                 >
-                  <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-400" />
+                  <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600 dark:text-emerald-400" />
                   <span>{infoMsg}</span>
                 </div>
               )}
@@ -471,14 +458,14 @@ export function AuthPage({ onConfigChanged }: AuthPageProps) {
               {showSetup ? (
                 <form onSubmit={handleSaveSetup} className="space-y-4">
                   <div>
-                    <h2 className="text-base font-semibold text-white">Connect Supabase</h2>
-                    <p className="mt-1 text-xs leading-relaxed text-[#8C95AD]">
+                    <h2 className="text-base font-semibold text-[var(--text-primary)]">Connect Supabase</h2>
+                    <p className="mt-1 text-xs leading-relaxed text-[var(--text-muted)]">
                       Enter your public Project URL and Anon / Publishable Key. Never paste a{' '}
-                      <span className="font-mono text-[#C4B5FD]">service_role</span> key here.
+                      <span className="font-mono text-[var(--accent-text)]">service_role</span> key here.
                     </p>
                   </div>
                   <div>
-                    <label className="mb-1.5 block text-xs font-medium text-[#A6B0C6]">
+                    <label className="mb-1.5 block text-xs font-medium text-[var(--text-secondary)]">
                       Project URL
                     </label>
                     <input
@@ -487,11 +474,11 @@ export function AuthPage({ onConfigChanged }: AuthPageProps) {
                       value={setupUrl}
                       onChange={(e) => setSetupUrl(e.target.value)}
                       placeholder="https://your-project.supabase.co"
-                      className="min-h-[42px] w-full rounded-xl border border-[#242B3E] bg-[#0B0E16] px-3.5 py-2.5 text-xs text-white placeholder:text-[#5C657D] focus:border-[#8B5CF6] focus:ring-2 focus:ring-[#8B5CF6]/20 focus:outline-none"
+                      className="neural-input min-h-[42px] w-full rounded-xl px-3.5 py-2.5 text-xs"
                     />
                   </div>
                   <div>
-                    <label className="mb-1.5 block text-xs font-medium text-[#A6B0C6]">
+                    <label className="mb-1.5 block text-xs font-medium text-[var(--text-secondary)]">
                       Anon / Publishable Key
                     </label>
                     <input
@@ -500,7 +487,7 @@ export function AuthPage({ onConfigChanged }: AuthPageProps) {
                       value={setupAnonKey}
                       onChange={(e) => setSetupAnonKey(e.target.value)}
                       placeholder="eyJhbGciOi..."
-                      className="min-h-[42px] w-full rounded-xl border border-[#242B3E] bg-[#0B0E16] px-3.5 py-2.5 text-xs text-white placeholder:text-[#5C657D] focus:border-[#8B5CF6] focus:ring-2 focus:ring-[#8B5CF6]/20 focus:outline-none"
+                      className="neural-input min-h-[42px] w-full rounded-xl px-3.5 py-2.5 text-xs"
                     />
                   </div>
                   <div className="flex items-center justify-between gap-2 pt-1">
@@ -513,14 +500,14 @@ export function AuthPage({ onConfigChanged }: AuthPageProps) {
                           setSetupAnonKey('');
                           onConfigChanged?.();
                         }}
-                        className="rounded-xl border border-[#2B3348] px-3.5 py-2.5 text-xs font-medium text-[#9BA4BA] transition hover:text-white"
+                        className="sf-btn-secondary rounded-xl px-3.5 py-2.5 text-xs"
                       >
                         Clear
                       </button>
                     )}
                     <button
                       type="submit"
-                      className="ml-auto min-h-[42px] rounded-xl bg-gradient-to-r from-[#7C5CFC] to-[#3B82F6] px-5 py-2.5 text-xs font-semibold text-white shadow-lg shadow-[#7C5CFC]/20 transition hover:brightness-110"
+                      className="sf-btn-primary ml-auto min-h-[42px] rounded-xl px-5 py-2.5 text-xs"
                     >
                       Save Connection
                     </button>
@@ -528,14 +515,14 @@ export function AuthPage({ onConfigChanged }: AuthPageProps) {
                 </form>
               ) : mode === 'verify_pending' ? (
                 <div className="space-y-4 py-2 text-center">
-                  <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl border border-[#3B82F6]/35 bg-[#3B82F6]/12 text-[#60A5FA]">
+                  <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-[var(--accent-soft)] text-[var(--accent-primary)]">
                     <Mail className="h-6 w-6" />
                   </div>
                   <div>
-                    <h2 className="text-lg font-semibold text-white">Verify your email</h2>
-                    <p className="mt-1.5 text-xs leading-relaxed text-[#8C95AD]">
+                    <h2 className="text-lg font-semibold text-[var(--text-primary)]">Verify your email</h2>
+                    <p className="mt-1.5 text-xs leading-relaxed text-[var(--text-muted)]">
                       We sent a confirmation link to{' '}
-                      <span className="font-semibold text-white">{unverifiedEmail ?? email}</span>.
+                      <span className="font-semibold text-[var(--text-primary)]">{unverifiedEmail ?? email}</span>.
                       Open the link to activate cloud sync, then sign in.
                     </p>
                   </div>
@@ -544,7 +531,7 @@ export function AuthPage({ onConfigChanged }: AuthPageProps) {
                       type="button"
                       disabled={isBusy}
                       onClick={handleResendVerification}
-                      className="flex min-h-[44px] w-full items-center justify-center gap-2 rounded-xl border border-[#2B3348] bg-[#161B2B] py-2.5 text-xs font-medium text-white transition hover:border-[#8B5CF6]/60 disabled:opacity-50"
+                      className="sf-btn-secondary flex min-h-[44px] w-full items-center justify-center gap-2 rounded-xl py-2.5 text-xs disabled:opacity-50"
                     >
                       <RefreshCw className={`h-3.5 w-3.5 ${loading ? 'animate-spin' : ''}`} />
                       Resend Verification Email
@@ -552,7 +539,7 @@ export function AuthPage({ onConfigChanged }: AuthPageProps) {
                     <button
                       type="button"
                       onClick={() => switchMode('login')}
-                      className="min-h-[44px] w-full rounded-xl bg-gradient-to-r from-[#7C5CFC] to-[#3B82F6] py-2.5 text-xs font-semibold text-white transition hover:brightness-110"
+                      className="sf-btn-primary min-h-[44px] w-full rounded-xl py-2.5 text-xs"
                     >
                       Back to Sign In
                     </button>
@@ -563,22 +550,22 @@ export function AuthPage({ onConfigChanged }: AuthPageProps) {
                   <button
                     type="button"
                     onClick={() => switchMode('login')}
-                    className="inline-flex items-center gap-1.5 text-xs font-medium text-[#8C95AD] transition hover:text-white"
+                    className="inline-flex items-center gap-1.5 text-xs font-medium text-[var(--text-muted)] transition hover:text-[var(--text-primary)]"
                   >
                     <ArrowLeft className="h-3.5 w-3.5" /> Back to Sign In
                   </button>
                   <div>
-                    <h2 className="text-lg font-semibold text-white">Reset your password</h2>
-                    <p className="mt-1 text-xs leading-relaxed text-[#8C95AD]">
+                    <h2 className="text-lg font-semibold text-[var(--text-primary)]">Reset your password</h2>
+                    <p className="mt-1 text-xs leading-relaxed text-[var(--text-muted)]">
                       Enter your account email and we will send a secure recovery link.
                     </p>
                   </div>
                   <div>
-                    <label className="mb-1.5 block text-xs font-medium text-[#A6B0C6]">
+                    <label className="mb-1.5 block text-xs font-medium text-[var(--text-secondary)]">
                       Email Address
                     </label>
                     <div className="relative">
-                      <Mail className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-[#6B748C]" />
+                      <Mail className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-[var(--text-muted)]" />
                       <input
                         type="email"
                         required
@@ -593,7 +580,7 @@ export function AuthPage({ onConfigChanged }: AuthPageProps) {
                   <button
                     type="submit"
                     disabled={isBusy}
-                    className="flex min-h-[44px] w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#7C5CFC] to-[#3B82F6] py-2.5 text-xs font-semibold text-white shadow-lg shadow-[#7C5CFC]/20 transition hover:brightness-110 disabled:opacity-50"
+                    className="sf-btn-primary flex min-h-[44px] w-full items-center justify-center gap-2 rounded-xl py-2.5 text-xs"
                   >
                     {loading && <Loader2 className="h-4 w-4 animate-spin" />}
                     {loading ? 'Sending Reset Link...' : 'Send Reset Link'}
@@ -603,10 +590,10 @@ export function AuthPage({ onConfigChanged }: AuthPageProps) {
                 <>
                   {/* Heading */}
                   <div className="mb-4">
-                    <h2 className="text-xl font-bold tracking-tight text-white">
+                    <h2 className="text-xl font-bold tracking-tight text-[var(--text-primary)]">
                       {mode === 'login' ? 'Welcome back' : 'Create your account'}
                     </h2>
-                    <p className="mt-1 text-xs text-[#8C95AD]">
+                    <p className="mt-1 text-xs text-[var(--text-muted)]">
                       {mode === 'login'
                         ? 'Sign in to access your synced study workspace.'
                         : 'Start tracking subjects, sessions, and revisions in one place.'}
@@ -614,14 +601,14 @@ export function AuthPage({ onConfigChanged }: AuthPageProps) {
                   </div>
 
                   {/* Mode Switcher */}
-                  <div className="mb-5 grid grid-cols-2 gap-1 rounded-xl border border-[#20263A] bg-[#0B0E16] p-1">
+                  <div className="mb-5 grid grid-cols-2 gap-1 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-1">
                     <button
                       type="button"
                       onClick={() => switchMode('login')}
-                      className={`min-h-[36px] rounded-lg text-xs font-semibold transition ${
+                      className={`min-h-[38px] rounded-lg text-xs font-semibold transition ${
                         mode === 'login'
-                          ? 'bg-[#7C5CFC] text-white shadow-md shadow-[#7C5CFC]/25'
-                          : 'text-[#8C95AD] hover:text-white'
+                          ? 'bg-[var(--accent-primary)] text-white dark:text-[#082f49]'
+                          : 'text-[var(--text-muted)] hover:text-[var(--text-primary)]'
                       }`}
                     >
                       Sign In
@@ -629,10 +616,10 @@ export function AuthPage({ onConfigChanged }: AuthPageProps) {
                     <button
                       type="button"
                       onClick={() => switchMode('register')}
-                      className={`min-h-[36px] rounded-lg text-xs font-semibold transition ${
+                      className={`min-h-[38px] rounded-lg text-xs font-semibold transition ${
                         mode === 'register'
-                          ? 'bg-[#7C5CFC] text-white shadow-md shadow-[#7C5CFC]/25'
-                          : 'text-[#8C95AD] hover:text-white'
+                          ? 'bg-[var(--accent-primary)] text-white dark:text-[#082f49]'
+                          : 'text-[var(--text-muted)] hover:text-[var(--text-primary)]'
                       }`}
                     >
                       Create Account
@@ -645,10 +632,10 @@ export function AuthPage({ onConfigChanged }: AuthPageProps) {
                       type="button"
                       disabled={isBusy}
                       onClick={() => void handleOAuthSignIn('google')}
-                      className="flex min-h-[44px] w-full items-center justify-center gap-2.5 rounded-xl border border-[#293147] bg-[#161B2B] px-3 text-xs font-semibold text-white transition hover:border-[#414C6B] hover:bg-[#1C2235] active:scale-[0.99] disabled:opacity-50"
+                      className="sf-btn-secondary flex min-h-[44px] w-full items-center justify-center gap-2.5 rounded-xl px-3 text-xs font-semibold"
                     >
                       {oauthProvider === 'google' ? (
-                        <Loader2 className="h-4 w-4 shrink-0 animate-spin text-[#A78BFA]" />
+                        <Loader2 className="h-4 w-4 shrink-0 animate-spin text-[var(--accent-primary)]" />
                       ) : (
                         <GoogleIcon />
                       )}
@@ -659,10 +646,10 @@ export function AuthPage({ onConfigChanged }: AuthPageProps) {
                       type="button"
                       disabled={isBusy}
                       onClick={() => void handleOAuthSignIn('github')}
-                      className="flex min-h-[44px] w-full items-center justify-center gap-2.5 rounded-xl border border-[#293147] bg-[#161B2B] px-3 text-xs font-semibold text-white transition hover:border-[#414C6B] hover:bg-[#1C2235] active:scale-[0.99] disabled:opacity-50"
+                      className="sf-btn-secondary flex min-h-[44px] w-full items-center justify-center gap-2.5 rounded-xl px-3 text-xs font-semibold"
                     >
                       {oauthProvider === 'github' ? (
-                        <Loader2 className="h-4 w-4 shrink-0 animate-spin text-[#A78BFA]" />
+                        <Loader2 className="h-4 w-4 shrink-0 animate-spin text-[var(--accent-primary)]" />
                       ) : (
                         <GitHubIcon />
                       )}
@@ -672,11 +659,11 @@ export function AuthPage({ onConfigChanged }: AuthPageProps) {
 
                   {/* Divider */}
                   <div className="my-4 flex items-center gap-3">
-                    <div className="h-px flex-1 bg-[#1E2538]" />
-                    <span className="text-[11px] font-medium text-[#6C768F]">
+                    <div className="h-px flex-1 bg-[var(--border-subtle)]" />
+                    <span className="text-[11px] font-medium text-[var(--text-muted)]">
                       or continue with email
                     </span>
-                    <div className="h-px flex-1 bg-[#1E2538]" />
+                    <div className="h-px flex-1 bg-[var(--border-subtle)]" />
                   </div>
 
                   {/* Email / Password Form */}
@@ -686,11 +673,11 @@ export function AuthPage({ onConfigChanged }: AuthPageProps) {
                   >
                     {mode === 'register' && (
                       <div>
-                        <label className="mb-1.5 block text-xs font-medium text-[#A6B0C6]">
+                        <label className="mb-1.5 block text-xs font-medium text-[var(--text-secondary)]">
                           Full Name
                         </label>
                         <div className="relative">
-                          <User className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-[#6B748C]" />
+                          <User className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-[var(--text-muted)]" />
                           <input
                             type="text"
                             required
@@ -705,11 +692,11 @@ export function AuthPage({ onConfigChanged }: AuthPageProps) {
                     )}
 
                     <div>
-                      <label className="mb-1.5 block text-xs font-medium text-[#A6B0C6]">
+                      <label className="mb-1.5 block text-xs font-medium text-[var(--text-secondary)]">
                         Email Address
                       </label>
                       <div className="relative">
-                        <Mail className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-[#6B748C]" />
+                        <Mail className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-[var(--text-muted)]" />
                         <input
                           type="email"
                           required
@@ -724,19 +711,19 @@ export function AuthPage({ onConfigChanged }: AuthPageProps) {
 
                     <div>
                       <div className="mb-1.5 flex items-center justify-between">
-                        <label className="text-xs font-medium text-[#A6B0C6]">Password</label>
+                        <label className="text-xs font-medium text-[var(--text-secondary)]">Password</label>
                         {mode === 'login' && (
                           <button
                             type="button"
                             onClick={() => switchMode('forgot')}
-                            className="text-[11px] font-medium text-[#A78BFA] transition hover:text-[#C4B5FD]"
+                            className="text-[11px] font-semibold text-[var(--accent-text)] hover:underline"
                           >
                             Forgot password?
                           </button>
                         )}
                       </div>
                       <div className="relative">
-                        <Lock className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-[#6B748C]" />
+                        <Lock className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-[var(--text-muted)]" />
                         <input
                           type={showPassword ? 'text' : 'password'}
                           required
@@ -752,7 +739,7 @@ export function AuthPage({ onConfigChanged }: AuthPageProps) {
                           type="button"
                           onClick={() => setShowPassword((v) => !v)}
                           aria-label={showPassword ? 'Hide password' : 'Show password'}
-                          className="absolute top-1/2 right-2 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-lg text-[#757E96] transition hover:bg-[#1A2033] hover:text-white"
+                          className="absolute top-1/2 right-2 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-lg text-[var(--text-muted)] transition hover:bg-[var(--bg-elevated)] hover:text-[var(--text-primary)]"
                         >
                           {showPassword ? (
                             <EyeOff className="h-4 w-4" />
@@ -765,11 +752,11 @@ export function AuthPage({ onConfigChanged }: AuthPageProps) {
 
                     {mode === 'register' && (
                       <div>
-                        <label className="mb-1.5 block text-xs font-medium text-[#A6B0C6]">
+                        <label className="mb-1.5 block text-xs font-medium text-[var(--text-secondary)]">
                           Confirm Password
                         </label>
                         <div className="relative">
-                          <KeyRound className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-[#6B748C]" />
+                          <KeyRound className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-[var(--text-muted)]" />
                           <input
                             type={showPassword ? 'text' : 'password'}
                             required
@@ -783,12 +770,12 @@ export function AuthPage({ onConfigChanged }: AuthPageProps) {
                       </div>
                     )}
 
-                    <label className="flex cursor-pointer items-center gap-2.5 pt-0.5 text-xs text-[#9BA4BA] select-none">
+                    <label className="flex cursor-pointer items-center gap-2.5 pt-0.5 text-xs text-[var(--text-secondary)] select-none">
                       <input
                         type="checkbox"
                         checked={rememberMe}
                         onChange={(e) => setRememberMe(e.target.checked)}
-                        className="h-4 w-4 rounded border-[#313B56] bg-[#0B0E16] accent-[#7C5CFC]"
+                        className="h-4 w-4 rounded border-[var(--border-strong)] accent-[#0284C7]"
                       />
                       <span>Remember me on this device</span>
                     </label>
@@ -796,7 +783,7 @@ export function AuthPage({ onConfigChanged }: AuthPageProps) {
                     <button
                       type="submit"
                       disabled={isBusy}
-                      className="flex min-h-[44px] w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#7C5CFC] via-[#6D5DFC] to-[#3B82F6] py-2.5 text-xs font-semibold text-white shadow-lg shadow-[#7C5CFC]/25 transition hover:brightness-110 active:scale-[0.99] disabled:opacity-50"
+                      className="sf-btn-primary flex min-h-[44px] w-full items-center justify-center gap-2 rounded-xl py-2.5 text-xs"
                     >
                       {loading && <Loader2 className="h-4 w-4 animate-spin" />}
                       {loading
@@ -810,12 +797,24 @@ export function AuthPage({ onConfigChanged }: AuthPageProps) {
                   </form>
                 </>
               )}
+
+              {onContinueOffline && (
+                <div className="mt-4 border-t border-[var(--border-subtle)] pt-3.5">
+                  <button
+                    type="button"
+                    onClick={onContinueOffline}
+                    className="sf-btn-secondary flex min-h-[42px] w-full items-center justify-center gap-2 rounded-xl px-4 py-2 text-xs font-semibold text-[var(--accent-text)]"
+                  >
+                    Continue Offline (Local Workspace)
+                  </button>
+                </div>
+              )}
             </div>
 
             {/* Security Footer */}
-            <div className="mt-4 flex items-center justify-center gap-2 text-center text-[11px] text-[#6E7891]">
-              <ShieldCheck className="h-3.5 w-3.5 shrink-0 text-emerald-400" />
-              <span>Private RLS Workspace · Offline SQLite Encrypted Cache</span>
+            <div className="mt-4 flex items-center justify-center gap-2 text-center text-[11px] text-[var(--text-muted)]">
+              <ShieldCheck className="h-3.5 w-3.5 shrink-0 text-emerald-600 dark:text-emerald-400" />
+              <span>Private Workspace · Safe On-Device Offline Storage</span>
             </div>
           </section>
         </div>

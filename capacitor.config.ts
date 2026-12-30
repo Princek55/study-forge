@@ -9,11 +9,11 @@ const config: CapacitorConfig = {
       enabled: true,
     },
     LocalNotifications: {
-      iconColor: '#7657D9',
+      iconColor: '#0284C7',
     },
   },
   android: {
-    backgroundColor: '#0B0D14',
+    backgroundColor: '#F4F9FE',
     allowMixedContent: true,
   },
 };

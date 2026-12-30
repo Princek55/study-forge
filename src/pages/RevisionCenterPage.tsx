@@ -101,8 +101,8 @@ export function RevisionCenterPage() {
             onClick={() => setActiveTab(tab.id)}
             className={`rounded-lg border px-3 py-1.5 text-xs font-medium transition ${
               activeTab === tab.id
-                ? 'border-[#7657D9]/45 bg-[#7657D9]/15 text-white'
-                : 'border-[var(--border-subtle)] bg-[var(--bg-card)] text-[var(--text-muted)] hover:text-white'
+                ? 'border-[#0284C7]/45 bg-[#E0F2FE] text-[#0C4A6E] dark:bg-[#0284C7]/25 dark:text-[#F0F7FF]'
+                : 'border-[var(--border-subtle)] bg-[var(--bg-card)] text-[var(--text-muted)] hover:text-[var(--text-primary)]'
             }`}
           >
             {tab.label}
@@ -127,12 +127,12 @@ export function RevisionCenterPage() {
                       className="h-2.5 w-2.5 rounded-full"
                       style={{ backgroundColor: rev.subjectColor }}
                     />
-                    <span className="text-sm font-semibold text-white">{rev.topicTitle}</span>
-                    <span className="rounded border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-2 py-0.5 text-[11px] font-medium text-[#8E72F5]">
+                    <span className="text-sm font-semibold text-[var(--text-primary)]">{rev.topicTitle}</span>
+                    <span className="rounded border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-2 py-0.5 text-[11px] font-medium text-[#0369A1]">
                       Revision #{rev.revisionNumber}
                     </span>
                     {rev.source === 'quiz_recommendation' && (
-                      <span className="rounded border border-[#7397E8]/30 bg-[#7397E8]/15 px-2 py-0.5 text-[10px] text-[#7397E8]">
+                      <span className="rounded border border-[#0284C7]/30 bg-[#0284C7]/15 px-2 py-0.5 text-[10px] text-[#0284C7]">
                         Active Recall Recommended
                       </span>
                     )}
@@ -169,7 +169,7 @@ export function RevisionCenterPage() {
                       }}
                       className="flex items-center gap-1 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-3 py-1.5 text-xs font-medium text-[var(--text-secondary)] hover:border-[var(--border-strong)]"
                     >
-                      <Calendar className="h-3.5 w-3.5 text-[#7397E8]" /> Reschedule
+                      <Calendar className="h-3.5 w-3.5 text-[#0284C7]" /> Reschedule
                     </button>
                     <button
                       onClick={() => handleComplete(rev)}
@@ -187,7 +187,7 @@ export function RevisionCenterPage() {
 
       {/* Reschedule Modal */}
       {rescheduleTarget && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/65 p-4">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/45 p-4">
           <form
             onSubmit={handleReschedule}
             className="w-full max-w-sm space-y-4 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-card)] p-6 shadow-2xl"
@@ -206,7 +206,7 @@ export function RevisionCenterPage() {
                   type="button"
                   key={opt.label}
                   onClick={() => setNewDate(addDaysLocal(toLocalDateString(), opt.days))}
-                  className="flex-1 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-elevated)] py-1.5 text-xs text-white hover:border-[#7657D9]"
+                  className="flex-1 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-elevated)] py-1.5 text-xs text-[var(--text-primary)] hover:border-[#0284C7]"
                 >
                   {opt.label}
                 </button>
@@ -219,7 +219,7 @@ export function RevisionCenterPage() {
                 required
                 value={newDate}
                 onChange={(e) => setNewDate(e.target.value)}
-                className="mt-1 w-full rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-input)] px-3 py-2 text-sm text-white"
+                className="mt-1 w-full rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-input)] px-3 py-2 text-sm text-[var(--text-primary)]"
               />
             </div>
             <p className="text-[11px] text-[var(--text-muted)]">
@@ -229,13 +229,13 @@ export function RevisionCenterPage() {
               <button
                 type="button"
                 onClick={() => setRescheduleTarget(null)}
-                className="rounded-lg px-3 py-1.5 text-xs text-[var(--text-muted)] hover:text-white"
+                className="rounded-lg px-3 py-1.5 text-xs text-[var(--text-muted)] hover:text-[var(--text-primary)]"
               >
                 Cancel
               </button>
               <button
                 type="submit"
-                className="rounded-lg bg-[#7657D9] px-4 py-1.5 text-xs font-semibold text-white"
+                className="rounded-lg bg-[#0284C7] px-4 py-1.5 text-xs font-semibold text-white"
               >
                 Save Schedule
               </button>

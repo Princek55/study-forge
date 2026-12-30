@@ -20,7 +20,7 @@ import {
 } from '@/components/common/CommonUi';
 import { useAppStore } from '@/stores/useAppStore';
 
-const SUBJECT_COLORS = ['#7C5CFC', '#3B82F6', '#10B981', '#F59E0B', '#EC4899', '#06B6D4'];
+const SUBJECT_COLORS = ['#0284C7', '#0284C7', '#10B981', '#F59E0B', '#EC4899', '#06B6D4'];
 
 export function SubjectsPage() {
   const {
@@ -42,7 +42,7 @@ export function SubjectsPage() {
   const [editingSubject, setEditingSubject] = useState<SubjectWithStats | null>(null);
   const [subName, setSubName] = useState('');
   const [subDesc, setSubDesc] = useState('');
-  const [subColor, setSubColor] = useState('#7C5CFC');
+  const [subColor, setSubColor] = useState('#0284C7');
   const [subTargetHours, setSubTargetHours] = useState(5);
 
   // Topic modal state
@@ -240,7 +240,7 @@ export function SubjectsPage() {
         </div>
         <button
           onClick={openNewSubject}
-          className="flex items-center gap-1.5 rounded-lg bg-[#7657D9] px-3.5 py-2 text-xs font-semibold text-white hover:bg-[#6747CC]"
+          className="flex items-center gap-1.5 rounded-lg bg-[#0284C7] px-3.5 py-2 text-xs font-semibold text-white hover:bg-[#0369A1]"
         >
           <Plus className="h-4 w-4" /> New Subject
         </button>
@@ -254,7 +254,7 @@ export function SubjectsPage() {
           action={
             <button
               onClick={openNewSubject}
-              className="rounded-lg bg-[#7657D9] px-4 py-2 text-xs font-semibold text-white"
+              className="rounded-lg bg-[#0284C7] px-4 py-2 text-xs font-semibold text-white"
             >
               Create First Subject
             </button>
@@ -272,7 +272,7 @@ export function SubjectsPage() {
                   onClick={() => setActiveId(sub.id)}
                   className={`cursor-pointer rounded-xl border p-4 transition ${
                     selected
-                      ? 'border-[#7657D9]/50 bg-[var(--bg-elevated)]'
+                      ? 'border-[#0284C7]/50 bg-[var(--bg-elevated)]'
                       : 'border-[var(--border-subtle)] bg-[var(--bg-card)] hover:border-[var(--border-strong)]'
                   }`}
                 >
@@ -282,12 +282,12 @@ export function SubjectsPage() {
                         className="h-3 w-3 rounded-full"
                         style={{ backgroundColor: sub.color }}
                       />
-                      <span className="text-sm font-semibold text-white">{sub.name}</span>
+                      <span className="text-sm font-semibold text-[var(--text-primary)]">{sub.name}</span>
                     </div>
                     <div className="flex items-center gap-1" onClick={(e) => e.stopPropagation()}>
                       <button
                         onClick={() => openEditSubject(sub)}
-                        className="rounded p-1 text-[var(--text-muted)] hover:bg-[var(--bg-elevated)] hover:text-white"
+                        className="rounded p-1 text-[var(--text-muted)] hover:bg-[var(--bg-elevated)] hover:text-[var(--text-primary)]"
                         title="Edit subject"
                       >
                         <Edit3 className="h-3.5 w-3.5" />
@@ -352,13 +352,13 @@ export function SubjectsPage() {
                     <div className="flex items-center gap-2">
                       <button
                         onClick={() => setSection('ai', activeSubject.id)}
-                        className="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-3 py-1.5 text-xs font-medium text-[#8E72F5] hover:border-[#7657D9]"
+                        className="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-3 py-1.5 text-xs font-medium text-[#0369A1] hover:border-[#0284C7]"
                       >
                         Ask AI about Subject
                       </button>
                       <button
                         onClick={openNewTopic}
-                        className="flex items-center gap-1 rounded-lg bg-[#7397E8] px-3 py-1.5 text-xs font-semibold text-white hover:bg-[#6085D8]"
+                        className="flex items-center gap-1 rounded-lg bg-[#0284C7] px-3 py-1.5 text-xs font-semibold text-white hover:bg-[#6085D8]"
                       >
                         <Plus className="h-3.5 w-3.5" /> Add Topic
                       </button>
@@ -368,20 +368,20 @@ export function SubjectsPage() {
                   <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-4">
                     <div className="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-3">
                       <div className="text-[11px] text-[var(--text-muted)]">Completion</div>
-                      <div className="mt-1 text-base font-semibold text-white tabular-nums">
+                      <div className="mt-1 text-base font-semibold text-[var(--text-primary)] tabular-nums">
                         {activeSubject.progressPercent}%
                       </div>
                     </div>
                     <div className="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-3">
                       <div className="text-[11px] text-[var(--text-muted)]">Est. vs Actual</div>
-                      <div className="mt-1 text-base font-semibold text-white tabular-nums">
+                      <div className="mt-1 text-base font-semibold text-[var(--text-primary)] tabular-nums">
                         {formatMinutesReadable(activeSubject.actualMinutes)} /{' '}
                         {formatMinutesReadable(activeSubject.estimatedMinutes)}
                       </div>
                     </div>
                     <div className="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-3">
                       <div className="text-[11px] text-[var(--text-muted)]">Pending / Overdue</div>
-                      <div className="mt-1 text-base font-semibold text-white tabular-nums">
+                      <div className="mt-1 text-base font-semibold text-[var(--text-primary)] tabular-nums">
                         {activeSubject.pendingTopics} /{' '}
                         <span className={activeSubject.overdueTopics > 0 ? 'text-rose-400' : ''}>
                           {activeSubject.overdueTopics}
@@ -390,7 +390,7 @@ export function SubjectsPage() {
                     </div>
                     <div className="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-3">
                       <div className="text-[11px] text-[var(--text-muted)]">Weekly Target</div>
-                      <div className="mt-1 text-base font-semibold text-white tabular-nums">
+                      <div className="mt-1 text-base font-semibold text-[var(--text-primary)] tabular-nums">
                         {formatMinutesReadable(activeSubject.targetWeeklyMinutes)}
                       </div>
                     </div>
@@ -407,7 +407,7 @@ export function SubjectsPage() {
                           onClick={() => setFilterStatus(tab)}
                           className={`rounded-md px-2.5 py-1 text-xs capitalize transition ${
                             filterStatus === tab
-                              ? 'bg-[#7657D9]/20 text-[#8E72F5] border border-[#7657D9]/35'
+                              ? 'bg-[#E0F2FE] text-[#0369A1] dark:bg-[#0284C7]/25 dark:text-[#7DD3FC] border border-[#0284C7]/35'
                               : 'text-[var(--text-muted)] hover:bg-[var(--bg-elevated)]'
                           }`}
                         >
@@ -430,7 +430,7 @@ export function SubjectsPage() {
                         >
                           <div className="min-w-0 flex-1">
                             <div className="flex flex-wrap items-center gap-2">
-                              <span className="text-sm font-medium text-white">{topic.title}</span>
+                              <span className="text-sm font-medium text-[var(--text-primary)]">{topic.title}</span>
                               <PriorityBadge priority={topic.priority} />
                               <StatusBadge status={topic.status} isOverdue={topic.isOverdue} />
                             </div>
@@ -457,7 +457,7 @@ export function SubjectsPage() {
                                     setTimerTopic(topic);
                                     setTimerDuration(topic.estimatedMinutes);
                                   }}
-                                  className="flex items-center gap-1 rounded-md border border-[#7657D9]/40 bg-[#7657D9]/15 px-2.5 py-1.5 text-xs font-medium text-[#8E72F5] hover:bg-[#7657D9]/25"
+                                  className="flex items-center gap-1 rounded-md border border-[#0284C7]/40 bg-[#0284C7]/15 px-2.5 py-1.5 text-xs font-medium text-[#0369A1] hover:bg-[#0284C7]/25"
                                 >
                                   <Play className="h-3 w-3" /> Timer
                                 </button>
@@ -474,7 +474,7 @@ export function SubjectsPage() {
                                 <button
                                   onClick={() => moveTopic(idx, -1)}
                                   disabled={idx === 0}
-                                  className="rounded p-1 text-[var(--text-muted)] hover:bg-[var(--bg-elevated)] hover:text-white disabled:opacity-30"
+                                  className="rounded p-1 text-[var(--text-muted)] hover:bg-[var(--bg-elevated)] hover:text-[var(--text-primary)] disabled:opacity-30"
                                   title="Move up"
                                 >
                                   <ArrowUp className="h-3.5 w-3.5" />
@@ -482,7 +482,7 @@ export function SubjectsPage() {
                                 <button
                                   onClick={() => moveTopic(idx, 1)}
                                   disabled={idx === filteredTopics.length - 1}
-                                  className="rounded p-1 text-[var(--text-muted)] hover:bg-[var(--bg-elevated)] hover:text-white disabled:opacity-30"
+                                  className="rounded p-1 text-[var(--text-muted)] hover:bg-[var(--bg-elevated)] hover:text-[var(--text-primary)] disabled:opacity-30"
                                   title="Move down"
                                 >
                                   <ArrowDown className="h-3.5 w-3.5" />
@@ -491,7 +491,7 @@ export function SubjectsPage() {
                             )}
                             <button
                               onClick={() => openEditTopic(topic)}
-                              className="rounded p-1 text-[var(--text-muted)] hover:bg-[var(--bg-elevated)] hover:text-white"
+                              className="rounded p-1 text-[var(--text-muted)] hover:bg-[var(--bg-elevated)] hover:text-[var(--text-primary)]"
                               title="Edit topic"
                             >
                               <Edit3 className="h-3.5 w-3.5" />
@@ -517,7 +517,7 @@ export function SubjectsPage() {
 
       {/* Subject Modal */}
       {subjectModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/65 p-4">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/45 p-4">
           <form
             onSubmit={handleSaveSubject}
             className="w-full max-w-md space-y-4 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-card)] p-6 shadow-2xl"
@@ -532,7 +532,7 @@ export function SubjectsPage() {
                 value={subName}
                 onChange={(e) => setSubName(e.target.value)}
                 placeholder="e.g., Operating Systems"
-                className="mt-1 w-full rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-input)] px-3 py-2 text-sm text-white focus:border-[#7657D9] focus:outline-none"
+                className="mt-1 w-full rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-input)] px-3 py-2 text-sm text-[var(--text-primary)] focus:border-[#0284C7] focus:outline-none"
               />
             </div>
             <div>
@@ -542,7 +542,7 @@ export function SubjectsPage() {
                 value={subDesc}
                 onChange={(e) => setSubDesc(e.target.value)}
                 placeholder="Optional syllabus notes or goal..."
-                className="mt-1 w-full rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-input)] px-3 py-2 text-sm text-white focus:border-[#7657D9] focus:outline-none"
+                className="mt-1 w-full rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-input)] px-3 py-2 text-sm text-[var(--text-primary)] focus:border-[#0284C7] focus:outline-none"
               />
             </div>
             <div className="flex items-center justify-between gap-4">
@@ -570,7 +570,7 @@ export function SubjectsPage() {
                   max={100}
                   value={subTargetHours}
                   onChange={(e) => setSubTargetHours(Math.max(1, Number(e.target.value)))}
-                  className="mt-1 w-24 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-input)] px-3 py-1.5 text-sm text-white"
+                  className="mt-1 w-24 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-input)] px-3 py-1.5 text-sm text-[var(--text-primary)]"
                 />
               </div>
             </div>
@@ -578,13 +578,13 @@ export function SubjectsPage() {
               <button
                 type="button"
                 onClick={() => setSubjectModalOpen(false)}
-                className="rounded-lg px-3.5 py-2 text-xs text-[var(--text-muted)] hover:text-white"
+                className="rounded-lg px-3.5 py-2 text-xs text-[var(--text-muted)] hover:text-[var(--text-primary)]"
               >
                 Cancel
               </button>
               <button
                 type="submit"
-                className="rounded-lg bg-[#7657D9] px-4 py-2 text-xs font-semibold text-white hover:bg-[#6747CC]"
+                className="rounded-lg bg-[#0284C7] px-4 py-2 text-xs font-semibold text-white hover:bg-[#0369A1]"
               >
                 Save Subject
               </button>
@@ -595,7 +595,7 @@ export function SubjectsPage() {
 
       {/* Topic Modal */}
       {topicModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/65 p-4">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/45 p-4">
           <form
             onSubmit={handleSaveTopic}
             className="w-full max-w-lg space-y-4 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-card)] p-6 shadow-2xl"
@@ -610,7 +610,7 @@ export function SubjectsPage() {
                 value={topTitle}
                 onChange={(e) => setTopTitle(e.target.value)}
                 placeholder="e.g., Virtual Memory & Page Replacement"
-                className="mt-1 w-full rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-input)] px-3 py-2 text-sm text-white focus:border-[#7657D9] focus:outline-none"
+                className="mt-1 w-full rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-input)] px-3 py-2 text-sm text-[var(--text-primary)] focus:border-[#0284C7] focus:outline-none"
               />
             </div>
             <div>
@@ -619,7 +619,7 @@ export function SubjectsPage() {
                 rows={2}
                 value={topDesc}
                 onChange={(e) => setTopDesc(e.target.value)}
-                className="mt-1 w-full rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-input)] px-3 py-2 text-sm text-white focus:border-[#7657D9] focus:outline-none"
+                className="mt-1 w-full rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-input)] px-3 py-2 text-sm text-[var(--text-primary)] focus:border-[#0284C7] focus:outline-none"
               />
             </div>
             <div className="grid grid-cols-2 gap-3">
@@ -628,7 +628,7 @@ export function SubjectsPage() {
                 <select
                   value={topPriority}
                   onChange={(e) => setTopPriority(e.target.value as TopicPriority)}
-                  className="mt-1 w-full rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-input)] px-3 py-2 text-sm text-white"
+                  className="mt-1 w-full rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-input)] px-3 py-2 text-sm text-[var(--text-primary)]"
                 >
                   <option value="low">Low</option>
                   <option value="medium">Medium</option>
@@ -644,7 +644,7 @@ export function SubjectsPage() {
                   max={1440}
                   value={topEstMinutes}
                   onChange={(e) => setTopEstMinutes(Math.max(5, Number(e.target.value)))}
-                  className="mt-1 w-full rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-input)] px-3 py-2 text-sm text-white"
+                  className="mt-1 w-full rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-input)] px-3 py-2 text-sm text-[var(--text-primary)]"
                 />
               </div>
               <div>
@@ -653,7 +653,7 @@ export function SubjectsPage() {
                   type="date"
                   value={topPlanned}
                   onChange={(e) => setTopPlanned(e.target.value)}
-                  className="mt-1 w-full rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-input)] px-3 py-2 text-sm text-white"
+                  className="mt-1 w-full rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-input)] px-3 py-2 text-sm text-[var(--text-primary)]"
                 />
               </div>
               <div>
@@ -662,7 +662,7 @@ export function SubjectsPage() {
                   type="date"
                   value={topDeadline}
                   onChange={(e) => setTopDeadline(e.target.value)}
-                  className="mt-1 w-full rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-input)] px-3 py-2 text-sm text-white"
+                  className="mt-1 w-full rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-input)] px-3 py-2 text-sm text-[var(--text-primary)]"
                 />
               </div>
             </div>
@@ -670,13 +670,13 @@ export function SubjectsPage() {
               <button
                 type="button"
                 onClick={() => setTopicModalOpen(false)}
-                className="rounded-lg px-3.5 py-2 text-xs text-[var(--text-muted)] hover:text-white"
+                className="rounded-lg px-3.5 py-2 text-xs text-[var(--text-muted)] hover:text-[var(--text-primary)]"
               >
                 Cancel
               </button>
               <button
                 type="submit"
-                className="rounded-lg bg-[#7657D9] px-4 py-2 text-xs font-semibold text-white hover:bg-[#6747CC]"
+                className="rounded-lg bg-[#0284C7] px-4 py-2 text-xs font-semibold text-white hover:bg-[#0369A1]"
               >
                 Save Topic
               </button>
@@ -687,14 +687,14 @@ export function SubjectsPage() {
 
       {/* Individual Topic Timer Launch Modal */}
       {timerTopic && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/65 p-4">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/45 p-4">
           <form
             onSubmit={handleConfirmStartTimer}
             className="w-full max-w-sm space-y-4 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-card)] p-6 shadow-2xl"
           >
             <h3 className="text-base font-semibold text-[var(--text-primary)]">Start Smart Study Timer</h3>
             <p className="text-xs text-[var(--text-muted)]">
-              Topic: <span className="font-medium text-white">{timerTopic.title}</span>
+              Topic: <span className="font-medium text-[var(--text-primary)]">{timerTopic.title}</span>
             </p>
             <div>
               <label className="block text-xs text-[var(--text-muted)]">Expected Completion Duration (minutes)</label>
@@ -704,20 +704,20 @@ export function SubjectsPage() {
                 max={600}
                 value={timerDuration}
                 onChange={(e) => setTimerDuration(Math.max(1, Number(e.target.value)))}
-                className="mt-1 w-full rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-input)] px-3 py-2 text-sm text-white"
+                className="mt-1 w-full rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-input)] px-3 py-2 text-sm text-[var(--text-primary)]"
               />
             </div>
             <div className="flex justify-end gap-2">
               <button
                 type="button"
                 onClick={() => setTimerTopic(null)}
-                className="rounded-lg px-3.5 py-2 text-xs text-[var(--text-muted)] hover:text-white"
+                className="rounded-lg px-3.5 py-2 text-xs text-[var(--text-muted)] hover:text-[var(--text-primary)]"
               >
                 Cancel
               </button>
               <button
                 type="submit"
-                className="rounded-lg bg-[#7657D9] px-4 py-2 text-xs font-semibold text-white hover:bg-[#6747CC]"
+                className="rounded-lg bg-[#0284C7] px-4 py-2 text-xs font-semibold text-white hover:bg-[#0369A1]"
               >
                 Start Countdown
               </button>

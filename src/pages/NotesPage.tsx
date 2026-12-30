@@ -170,14 +170,14 @@ export function NotesPage() {
           <button
             type="button"
             onClick={() => setSection('recall')}
-            className="flex items-center gap-1.5 rounded-full border border-[var(--border-subtle)] bg-[var(--bg-card)] px-3.5 py-2 text-xs font-medium text-[var(--text-secondary)] hover:border-[#7657D9]/50 hover:text-[var(--text-primary)]"
+            className="flex items-center gap-1.5 rounded-full border border-[var(--border-subtle)] bg-[var(--bg-card)] px-3.5 py-2 text-xs font-medium text-[var(--text-secondary)] hover:border-[#0284C7]/50 hover:text-[var(--text-primary)]"
           >
-            <BrainCircuit className="h-3.5 w-3.5 text-[#7397E8]" /> Active Recall Quiz
+            <BrainCircuit className="h-3.5 w-3.5 text-[#0284C7]" /> Active Recall Quiz
           </button>
           <button
             type="button"
             onClick={handleCreateNote}
-            className="flex items-center gap-1.5 rounded-full bg-gradient-to-r from-[#7657D9] to-[#7397E8] px-4 py-2 text-xs font-semibold text-white hover:brightness-110"
+            className="flex items-center gap-1.5 rounded-full bg-[#0284C7] hover:bg-[#0369A1] px-4 py-2 text-xs font-semibold text-white hover:bg-[#0369A1]"
           >
             <Plus className="h-3.5 w-3.5" /> New Note
           </button>
@@ -192,7 +192,7 @@ export function NotesPage() {
             onClick={() => setTab('my_notes')}
             className={`rounded-full px-4 py-1.5 font-medium transition ${
               tab === 'my_notes'
-                ? 'bg-[#7657D9] text-white'
+                ? 'bg-[#0284C7] text-white'
                 : 'text-[var(--text-muted)] hover:text-[var(--text-primary)]'
             }`}
           >
@@ -203,7 +203,7 @@ export function NotesPage() {
             onClick={() => setTab('ai_archive')}
             className={`rounded-full px-4 py-1.5 font-medium transition ${
               tab === 'ai_archive'
-                ? 'bg-[#7657D9] text-white'
+                ? 'bg-[#0284C7] text-white'
                 : 'text-[var(--text-muted)] hover:text-[var(--text-primary)]'
             }`}
           >
@@ -232,7 +232,7 @@ export function NotesPage() {
               <button
                 type="button"
                 onClick={() => setSection('ai')}
-                className="rounded-full bg-[#7657D9] px-4 py-2 text-xs font-semibold text-white"
+                className="rounded-full bg-[#0284C7] px-4 py-2 text-xs font-semibold text-white"
               >
                 Open AI Tutor
               </button>
@@ -245,7 +245,7 @@ export function NotesPage() {
                 <div className="flex items-start justify-between gap-2">
                   <div>
                     <div className="flex items-center gap-2">
-                      <FileText className="h-4 w-4 text-[#8E72F5]" />
+                      <FileText className="h-4 w-4 text-[#0369A1]" />
                       <h3 className="text-sm font-semibold text-[var(--text-primary)]">
                         {n.title}
                       </h3>
@@ -287,7 +287,7 @@ export function NotesPage() {
                   onClick={() => setFolderFilter(f)}
                   className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[10.5px] font-medium transition ${
                     folderFilter === f
-                      ? 'bg-[#7657D9]/20 text-[#8E72F5]'
+                      ? 'bg-[#0284C7]/20 text-[#0369A1]'
                       : 'bg-[var(--bg-surface)] text-[var(--text-muted)] hover:text-[var(--text-primary)]'
                   }`}
                 >
@@ -313,7 +313,7 @@ export function NotesPage() {
                     }}
                     className={`flex cursor-pointer items-start justify-between gap-2 rounded-xl border p-3 transition ${
                       activeNoteId === n.id
-                        ? 'border-[#7657D9]/55 bg-[#7657D9]/12'
+                        ? 'border-[#0284C7]/55 bg-[#0284C7]/12'
                         : 'border-[var(--border-subtle)] bg-[var(--bg-surface)] hover:border-[var(--border-strong)]'
                     }`}
                   >
@@ -378,7 +378,7 @@ export function NotesPage() {
                   type="button"
                   disabled={aiBusy}
                   onClick={() => void handleAiAction('summarize')}
-                  className="inline-flex items-center gap-1.5 rounded-full border border-[#7657D9]/35 bg-[#7657D9]/12 px-3 py-1.5 text-[11px] font-medium text-[#8E72F5] hover:bg-[#7657D9]/22 disabled:opacity-50"
+                  className="inline-flex items-center gap-1.5 rounded-full border border-[#0284C7]/35 bg-[#0284C7]/12 px-3 py-1.5 text-[11px] font-medium text-[#0369A1] hover:bg-[#0284C7]/22 disabled:opacity-50"
                 >
                   <Sparkles className="h-3 w-3" /> AI Summarize
                 </button>
@@ -386,7 +386,7 @@ export function NotesPage() {
                   type="button"
                   disabled={aiBusy}
                   onClick={() => void handleAiAction('short_notes')}
-                  className="inline-flex items-center gap-1.5 rounded-full border border-[#7397E8]/35 bg-[#7397E8]/12 px-3 py-1.5 text-[11px] font-medium text-[#7397E8] hover:bg-[#7397E8]/22 disabled:opacity-50"
+                  className="inline-flex items-center gap-1.5 rounded-full border border-[#0284C7]/35 bg-[#0284C7]/12 px-3 py-1.5 text-[11px] font-medium text-[#0284C7] hover:bg-[#0284C7]/22 disabled:opacity-50"
                 >
                   <BookOpen className="h-3 w-3" /> Study Material
                 </button>
@@ -394,7 +394,7 @@ export function NotesPage() {
                   type="button"
                   disabled={aiBusy}
                   onClick={() => void handleAiAction('explain')}
-                  className="inline-flex items-center gap-1.5 rounded-full border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 py-1.5 text-[11px] font-medium text-[var(--text-secondary)] hover:border-[#7657D9]/45 disabled:opacity-50"
+                  className="inline-flex items-center gap-1.5 rounded-full border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 py-1.5 text-[11px] font-medium text-[var(--text-secondary)] hover:border-[#0284C7]/45 disabled:opacity-50"
                 >
                   <BrainCircuit className="h-3 w-3" /> Generate Quiz Qs
                 </button>
@@ -403,16 +403,16 @@ export function NotesPage() {
               <button
                 type="button"
                 onClick={handleSaveCurrent}
-                className="rounded-full bg-gradient-to-r from-[#7657D9] to-[#7397E8] px-5 py-2 text-xs font-semibold text-white hover:brightness-110"
+                className="rounded-full bg-[#0284C7] hover:bg-[#0369A1] px-5 py-2 text-xs font-semibold text-white hover:bg-[#0369A1]"
               >
                 Save Note
               </button>
             </div>
 
             {aiOutput && (
-              <div className="rounded-xl border border-[#7657D9]/30 bg-[var(--bg-surface)] p-4">
+              <div className="rounded-xl border border-[#0284C7]/30 bg-[var(--bg-surface)] p-4">
                 <div className="mb-2 flex items-center justify-between">
-                  <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#8E72F5]">
+                  <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#0369A1]">
                     <Sparkles className="h-3.5 w-3.5" /> AI Output
                   </span>
                   <button
@@ -421,7 +421,7 @@ export function NotesPage() {
                       setDraftContent((prev) => `${prev}\n\n---\n\n${aiOutput}`);
                       pushToast('success', 'Appended AI output to note.');
                     }}
-                    className="text-[11px] font-medium text-[#7397E8] hover:underline"
+                    className="text-[11px] font-medium text-[#0284C7] hover:underline"
                   >
                     + Append to Note
                   </button>

@@ -21,6 +21,8 @@ interface AppStoreState {
   selectedSubjectId: number | null;
   searchOpen: boolean;
   mobileNavOpen: boolean;
+  chatOpen: boolean;
+  isOnline: boolean;
   activeTimer: ActiveTimerState | null;
   expiredModalOpen: boolean;
   overdueRevisionsCount: number;
@@ -37,6 +39,8 @@ interface AppStoreState {
   setSection: (section: AppNavSection, subjectId?: number | null) => void;
   setSearchOpen: (open: boolean) => void;
   setMobileNavOpen: (open: boolean) => void;
+  setChatOpen: (open: boolean) => void;
+  setIsOnline: (online: boolean) => void;
   setActiveTimer: (timer: ActiveTimerState | null) => void;
   setExpiredModalOpen: (open: boolean) => void;
   setRevisionBadges: (overdue: number, dueToday: number) => void;
@@ -58,6 +62,8 @@ export const useAppStore = create<AppStoreState>((set) => ({
   selectedSubjectId: null,
   searchOpen: false,
   mobileNavOpen: false,
+  chatOpen: false,
+  isOnline: typeof navigator === 'undefined' ? true : navigator.onLine !== false,
   activeTimer: null,
   expiredModalOpen: false,
   overdueRevisionsCount: 0,
@@ -85,6 +91,8 @@ export const useAppStore = create<AppStoreState>((set) => ({
 
   setSearchOpen: (open) => set({ searchOpen: open }),
   setMobileNavOpen: (open) => set({ mobileNavOpen: open }),
+  setChatOpen: (open) => set({ chatOpen: open }),
+  setIsOnline: (isOnline) => set({ isOnline }),
   setActiveTimer: (timer) => set({ activeTimer: timer }),
   setExpiredModalOpen: (open) => set({ expiredModalOpen: open }),
   setRevisionBadges: (overdue, dueToday) =>

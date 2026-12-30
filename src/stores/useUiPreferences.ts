@@ -59,6 +59,9 @@ interface UiPreferencesState {
   memojiGender: MemojiGender;
   memojiSpeechEnabled: boolean;
   voiceAutoSpeak: boolean;
+  preferredMaleVoiceUri: string | null;
+  preferredFemaleVoiceUri: string | null;
+  voiceRate: number;
   calendarNotificationsEnabled: boolean;
   firedReminderIds: string[];
   calendarEvents: CalendarEvent[];
@@ -73,6 +76,9 @@ interface UiPreferencesState {
   setMemojiGender: (gender: MemojiGender) => void;
   setMemojiSpeechEnabled: (enabled: boolean) => void;
   setVoiceAutoSpeak: (enabled: boolean) => void;
+  setPreferredMaleVoiceUri: (uri: string | null) => void;
+  setPreferredFemaleVoiceUri: (uri: string | null) => void;
+  setVoiceRate: (rate: number) => void;
   setCalendarNotificationsEnabled: (enabled: boolean) => void;
   setMemojiState: (expression: MemojiExpression, bubble?: string | null) => void;
   setAiOrbState: (state: AiOrbState) => void;
@@ -94,9 +100,9 @@ function makeId(prefix: string): string {
 export function resolveEffectiveTheme(mode: ThemeMode): 'dark' | 'light' {
   if (mode === 'light' || mode === 'dark') return mode;
   if (typeof window !== 'undefined' && window.matchMedia) {
-    return window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
+    return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
   }
-  return 'dark';
+  return 'light';
 }
 
 export function applyThemeToDocument(theme: 'dark' | 'light'): void {
@@ -110,11 +116,14 @@ export function applyThemeToDocument(theme: 'dark' | 'light'): void {
 export const useUiPreferences = create<UiPreferencesState>()(
   persist(
     (set) => ({
-      themeMode: 'dark',
-      resolvedTheme: 'dark',
-      memojiGender: 'male',
+      themeMode: 'light',
+      resolvedTheme: 'light',
+      memojiGender: 'female',
       memojiSpeechEnabled: true,
       voiceAutoSpeak: false,
+      preferredMaleVoiceUri: null,
+      preferredFemaleVoiceUri: null,
+      voiceRate: 0.98,
       calendarNotificationsEnabled: true,
       firedReminderIds: [],
       calendarEvents: [],
@@ -135,6 +144,9 @@ export const useUiPreferences = create<UiPreferencesState>()(
       setMemojiGender: (memojiGender) => set({ memojiGender }),
       setMemojiSpeechEnabled: (memojiSpeechEnabled) => set({ memojiSpeechEnabled }),
       setVoiceAutoSpeak: (voiceAutoSpeak) => set({ voiceAutoSpeak }),
+      setPreferredMaleVoiceUri: (preferredMaleVoiceUri) => set({ preferredMaleVoiceUri }),
+      setPreferredFemaleVoiceUri: (preferredFemaleVoiceUri) => set({ preferredFemaleVoiceUri }),
+      setVoiceRate: (voiceRate) => set({ voiceRate: Math.max(0.75, Math.min(1.25, voiceRate)) }),
       setCalendarNotificationsEnabled: (calendarNotificationsEnabled) =>
         set({ calendarNotificationsEnabled }),
       setMemojiState: (memojiExpression, memojiBubble) =>
@@ -200,6 +212,9 @@ export const useUiPreferences = create<UiPreferencesState>()(
         memojiGender: state.memojiGender,
         memojiSpeechEnabled: state.memojiSpeechEnabled,
         voiceAutoSpeak: state.voiceAutoSpeak,
+        preferredMaleVoiceUri: state.preferredMaleVoiceUri,
+        preferredFemaleVoiceUri: state.preferredFemaleVoiceUri,
+        voiceRate: state.voiceRate,
         calendarNotificationsEnabled: state.calendarNotificationsEnabled,
         firedReminderIds: state.firedReminderIds,
         calendarEvents: state.calendarEvents,

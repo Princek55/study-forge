@@ -11,11 +11,16 @@ import {
   Search,
   Settings,
   Sun,
+  WifiOff,
 } from 'lucide-react';
 import { NEURAL_CONFIG } from '@/config/neuralConfig';
 import { NeuralLogoMark } from '@/components/neural/NeuralLogo';
 import { NeuralMemoji } from '@/components/neural/NeuralMemoji';
 import { cloudSync } from '@/services/cloudSyncService';
+import {
+  clearCachedProfileOnExplicitSignOut,
+  isOfflineLocalUser,
+} from '@/services/offlineCache';
 import { getSupabaseClient } from '@/services/supabaseClient';
 import { useAppStore } from '@/stores/useAppStore';
 import { useUiPreferences, type ThemeMode } from '@/stores/useUiPreferences';
@@ -28,6 +33,7 @@ export function TopHeader() {
     overdueRevisionsCount,
     dueTodayRevisionsCount,
     authUser,
+    isOnline,
     pushToast,
   } = useAppStore();
 
@@ -67,42 +73,51 @@ export function TopHeader() {
 
   const totalAlerts = overdueRevisionsCount + dueTodayRevisionsCount + upcomingEvents.length;
 
+  const isLocalOnlyUser = isOfflineLocalUser(authUser?.id);
+
   const handleLogout = async () => {
     setProfileOpen(false);
     cloudSync.stop();
-    const client = getSupabaseClient();
-    if (client) await client.auth.signOut();
-    pushToast('info', 'Signed out cleanly.');
+    clearCachedProfileOnExplicitSignOut();
+    if (!isLocalOnlyUser) {
+      const client = getSupabaseClient();
+      if (client) await client.auth.signOut();
+      pushToast('info', 'Signed out cleanly.');
+    } else {
+      useAppStore.getState().setAuthUser(null);
+      useAppStore.getState().setActiveTimer(null);
+      pushToast('info', 'Sign in to enable cloud sync.');
+    }
   };
 
   const themeOptions: Array<{ id: ThemeMode; label: string; icon: typeof Moon }> = [
+    { id: 'light', label: 'Light (Sky)', icon: Sun },
     { id: 'dark', label: 'Dark', icon: Moon },
-    { id: 'light', label: 'Light', icon: Sun },
     { id: 'system', label: 'System', icon: Monitor },
   ];
 
   return (
-    <header className="relative z-30 flex shrink-0 items-center justify-between gap-3 px-4 pt-[calc(0.75rem+env(safe-area-inset-top))] pb-2.5 md:px-7 md:pt-4 md:pb-2">
+    <header className="relative z-30 flex shrink-0 items-center justify-between gap-3 border-b border-[var(--border-subtle)] bg-[var(--bg-card)] px-4 pt-[calc(0.65rem+env(safe-area-inset-top))] pb-2.5 md:px-7 md:pt-3 md:pb-3">
       {/* Left: Mobile hamburger + logo OR Desktop Search */}
       <div className="flex min-w-0 flex-1 items-center gap-2.5">
         <button
           type="button"
           onClick={() => setMobileNavOpen(true)}
           aria-label="Open navigation menu"
-          className="neural-card relative rounded-xl p-2 text-[var(--text-secondary)] md:hidden"
+          className="sf-btn-secondary relative flex h-10 w-10 shrink-0 items-center justify-center rounded-xl md:hidden"
         >
-          <Menu className="h-4 w-4" />
+          <Menu className="h-4.5 w-4.5" />
           {overdueRevisionsCount > 0 && (
-            <span className="absolute -top-1 -right-1 h-2.5 w-2.5 rounded-full bg-rose-500" />
+            <span className="absolute -top-0.5 -right-0.5 h-2.5 w-2.5 rounded-full bg-rose-500 ring-2 ring-[var(--bg-card)]" />
           )}
         </button>
 
         <button
           type="button"
           onClick={() => setSection('dashboard')}
-          className="flex items-center gap-1.5 md:hidden"
+          className="flex items-center gap-2 md:hidden"
         >
-          <NeuralLogoMark size={24} />
+          <NeuralLogoMark size={26} />
           <span className="text-sm font-bold tracking-wider text-[var(--text-primary)]">
             {NEURAL_CONFIG.productName}
           </span>
@@ -112,25 +127,35 @@ export function TopHeader() {
         <button
           type="button"
           onClick={() => setSearchOpen(true)}
-          className="neural-card hidden w-full max-w-md items-center justify-between rounded-full px-4 py-2 text-xs text-[var(--text-muted)] transition hover:border-[var(--border-strong)] hover:text-[var(--text-primary)] md:flex"
+          className="sf-btn-secondary hidden w-full max-w-md items-center justify-between rounded-full px-4 py-2 text-xs text-[var(--text-muted)] md:flex"
         >
           <span className="flex items-center gap-2.5">
-            <Search className="h-4 w-4" />
-            Search anything...
+            <Search className="h-4 w-4 text-[var(--accent-primary)]" />
+            Search subjects, topics, notes...
           </span>
-          <kbd className="rounded-md border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-1.5 py-0.5 font-mono text-[10px] text-[var(--text-muted)]">
-            ⌘ K
+          <kbd className="rounded-md border border-[var(--border-subtle)] bg-[var(--bg-card)] px-1.5 py-0.5 font-mono text-[10px] text-[var(--text-muted)]">
+            Ctrl K
           </kbd>
         </button>
       </div>
 
       {/* Right actions */}
       <div className="flex items-center gap-2">
+        {!isOnline && (
+          <span
+            title="Offline mode active"
+            className="inline-flex items-center gap-1 rounded-full border border-amber-200 bg-amber-50 px-2.5 py-1 text-[11px] font-semibold text-amber-800 dark:border-amber-500/30 dark:bg-amber-500/15 dark:text-amber-300"
+          >
+            <WifiOff className="h-3.5 w-3.5" />
+            <span className="hidden sm:inline">Offline</span>
+          </span>
+        )}
+
         <button
           type="button"
           onClick={() => setSearchOpen(true)}
           aria-label="Global search"
-          className="neural-card rounded-full p-2 text-[var(--text-secondary)] md:hidden"
+          className="sf-btn-secondary flex h-10 w-10 items-center justify-center rounded-full md:hidden"
         >
           <Search className="h-4 w-4" />
         </button>
@@ -142,17 +167,17 @@ export function TopHeader() {
             onClick={() => setThemeOpen((v) => !v)}
             aria-label="Change theme"
             title={`Theme: ${themeMode}`}
-            className="neural-card flex h-9 w-9 items-center justify-center rounded-full text-[var(--text-secondary)] transition hover:border-[#7657D9]/50 hover:text-[var(--text-primary)]"
+            className="sf-btn-secondary flex h-10 w-10 items-center justify-center rounded-full"
           >
             {resolvedTheme === 'light' ? (
-              <Sun className="h-4 w-4 text-amber-500" />
+              <Sun className="h-4 w-4 text-[var(--accent-primary)]" />
             ) : (
-              <Moon className="h-4 w-4 text-[#7397E8]" />
+              <Moon className="h-4 w-4 text-[var(--accent-primary)]" />
             )}
           </button>
 
           {themeOpen && (
-            <div className="neural-card absolute right-0 mt-2 w-36 rounded-2xl p-1.5 shadow-2xl">
+            <div className="neural-card sf-menu-pop absolute right-0 mt-2 w-40 rounded-2xl p-1.5 shadow-xl">
               {themeOptions.map((opt) => {
                 const Icon = opt.icon;
                 const active = themeMode === opt.id;
@@ -164,9 +189,9 @@ export function TopHeader() {
                       setThemeMode(opt.id);
                       setThemeOpen(false);
                     }}
-                    className={`flex w-full items-center gap-2.5 rounded-xl px-3 py-2 text-xs font-medium transition ${
+                    className={`flex min-h-[38px] w-full items-center gap-2.5 rounded-xl px-3 py-2 text-xs font-medium transition ${
                       active
-                        ? 'bg-[#7657D9]/18 text-[#8E72F5]'
+                        ? 'bg-[var(--accent-soft)] text-[var(--accent-text)]'
                         : 'text-[var(--text-secondary)] hover:bg-[var(--bg-elevated)]'
                     }`}
                   >
@@ -185,16 +210,16 @@ export function TopHeader() {
             type="button"
             onClick={() => setNotifOpen((v) => !v)}
             aria-label="Notifications"
-            className="neural-card relative flex h-9 w-9 items-center justify-center rounded-full text-[var(--text-secondary)] transition hover:border-[#7657D9]/50 hover:text-[var(--text-primary)]"
+            className="sf-btn-secondary relative flex h-10 w-10 items-center justify-center rounded-full"
           >
             <Bell className="h-4 w-4" />
             {totalAlerts > 0 && (
-              <span className="absolute top-1.5 right-1.5 h-2 w-2 rounded-full bg-rose-500 ring-2 ring-[var(--bg-card)]" />
+              <span className="absolute top-1.5 right-1.5 h-2.5 w-2.5 rounded-full bg-rose-500 ring-2 ring-[var(--bg-card)]" />
             )}
           </button>
 
           {notifOpen && (
-            <div className="neural-card absolute right-0 mt-2 w-72 rounded-2xl p-3 shadow-2xl">
+            <div className="neural-card sf-menu-pop absolute right-0 mt-2 w-72 rounded-2xl p-3 shadow-xl">
               <div className="mb-2 flex items-center justify-between">
                 <span className="text-xs font-semibold text-[var(--text-primary)]">
                   Notifications
@@ -212,7 +237,7 @@ export function TopHeader() {
                       setNotifOpen(false);
                       setSection('revisions');
                     }}
-                    className="flex w-full items-center gap-2.5 rounded-xl border border-rose-500/25 bg-rose-500/10 px-3 py-2 text-left text-xs text-rose-400 hover:bg-rose-500/15"
+                    className="flex w-full items-center gap-2.5 rounded-xl border border-rose-200 bg-rose-50 px-3 py-2 text-left text-xs text-rose-700 hover:bg-rose-100 dark:border-rose-500/25 dark:bg-rose-500/12 dark:text-rose-300"
                   >
                     <RotateCcw className="h-3.5 w-3.5 shrink-0" />
                     <span>
@@ -229,7 +254,7 @@ export function TopHeader() {
                       setNotifOpen(false);
                       setSection('revisions');
                     }}
-                    className="flex w-full items-center gap-2.5 rounded-xl border border-amber-500/25 bg-amber-500/10 px-3 py-2 text-left text-xs text-amber-400 hover:bg-amber-500/15"
+                    className="flex w-full items-center gap-2.5 rounded-xl border border-amber-200 bg-amber-50 px-3 py-2 text-left text-xs text-amber-800 hover:bg-amber-100 dark:border-amber-500/25 dark:bg-amber-500/12 dark:text-amber-300"
                   >
                     <RotateCcw className="h-3.5 w-3.5 shrink-0" />
                     <span>{dueTodayRevisionsCount} revision(s) due today</span>
@@ -244,9 +269,9 @@ export function TopHeader() {
                       setNotifOpen(false);
                       setSection('calendar');
                     }}
-                    className="flex w-full items-center gap-2.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 py-2 text-left text-xs hover:border-[#7657D9]/40"
+                    className="flex w-full items-center gap-2.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 py-2 text-left text-xs hover:border-[var(--accent-primary)]"
                   >
-                    <Calendar className="h-3.5 w-3.5 shrink-0 text-[#7397E8]" />
+                    <Calendar className="h-3.5 w-3.5 shrink-0 text-[var(--accent-primary)]" />
                     <div className="min-w-0 flex-1">
                       <div className="truncate font-medium text-[var(--text-primary)]">
                         {ev.title}
@@ -273,9 +298,10 @@ export function TopHeader() {
           <button
             type="button"
             onClick={() => setProfileOpen((v) => !v)}
-            className="neural-card flex items-center gap-1.5 rounded-full py-1 pr-2.5 pl-1 transition hover:border-[#7657D9]/50"
+            aria-label="Account menu"
+            className="sf-btn-secondary flex h-10 items-center gap-1.5 rounded-full py-1 pr-2.5 pl-1"
           >
-            <div className="flex h-7 w-7 items-center justify-center overflow-hidden rounded-full bg-gradient-to-br from-[#7657D9]/30 to-[#7397E8]/25">
+            <div className="flex h-7 w-7 items-center justify-center overflow-hidden rounded-full bg-[var(--accent-soft)]">
               <NeuralMemoji
                 gender={memojiGender}
                 expression="happy"
@@ -288,7 +314,7 @@ export function TopHeader() {
           </button>
 
           {profileOpen && (
-            <div className="neural-card absolute right-0 mt-2 w-56 rounded-2xl p-2 shadow-2xl">
+            <div className="neural-card sf-menu-pop absolute right-0 mt-2 w-56 rounded-2xl p-2 shadow-xl">
               {authUser && (
                 <div className="mb-2 border-b border-[var(--border-subtle)] px-2.5 pb-2">
                   <div className="truncate text-xs font-semibold text-[var(--text-primary)]">
@@ -302,7 +328,7 @@ export function TopHeader() {
 
               <div className="mb-2 px-2">
                 <div className="mb-1.5 text-[10px] font-semibold tracking-wider text-[var(--text-muted)] uppercase">
-                  AI Companion
+                  AI Voice &amp; Avatar
                 </div>
                 <div className="grid grid-cols-2 gap-1 rounded-xl bg-[var(--bg-surface)] p-1">
                   {(['male', 'female'] as const).map((g) => (
@@ -310,9 +336,9 @@ export function TopHeader() {
                       key={g}
                       type="button"
                       onClick={() => setMemojiGender(g)}
-                      className={`rounded-lg py-1 text-[11px] font-medium capitalize transition ${
+                      className={`min-h-[34px] rounded-lg py-1 text-[11px] font-semibold capitalize transition ${
                         memojiGender === g
-                          ? 'bg-[#7657D9] text-white'
+                          ? 'bg-[var(--accent-primary)] text-white dark:text-[#082f49]'
                           : 'text-[var(--text-muted)] hover:text-[var(--text-primary)]'
                       }`}
                     >
@@ -328,17 +354,21 @@ export function TopHeader() {
                   setProfileOpen(false);
                   setSection('settings');
                 }}
-                className="flex w-full items-center gap-2.5 rounded-xl px-2.5 py-2 text-xs text-[var(--text-secondary)] hover:bg-[var(--bg-elevated)] hover:text-[var(--text-primary)]"
+                className="flex min-h-[38px] w-full items-center gap-2.5 rounded-xl px-2.5 py-2 text-xs text-[var(--text-secondary)] hover:bg-[var(--bg-elevated)] hover:text-[var(--text-primary)]"
               >
-                <Settings className="h-3.5 w-3.5" /> Settings &amp; Account
+                <Settings className="h-3.5 w-3.5" /> Settings &amp; Voices
               </button>
 
               <button
                 type="button"
                 onClick={handleLogout}
-                className="flex w-full items-center gap-2.5 rounded-xl px-2.5 py-2 text-xs text-rose-400 hover:bg-rose-500/12"
+                className={`flex min-h-[38px] w-full items-center gap-2.5 rounded-xl px-2.5 py-2 text-xs font-medium ${
+                  isLocalOnlyUser
+                    ? 'text-[var(--accent-text)] hover:bg-[var(--accent-soft)]'
+                    : 'text-rose-600 hover:bg-rose-50 dark:text-rose-400 dark:hover:bg-rose-500/12'
+                }`}
               >
-                <LogOut className="h-3.5 w-3.5" /> Sign Out
+                <LogOut className="h-3.5 w-3.5" /> {isLocalOnlyUser ? 'Sign In' : 'Sign Out'}
               </button>
             </div>
           )}

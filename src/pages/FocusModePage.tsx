@@ -112,7 +112,7 @@ export function FocusModePage() {
   return (
     <div className="animate-neural-fade-up mx-auto flex max-w-3xl flex-col items-center space-y-6 py-2 pb-6">
       <div className="text-center">
-        <span className="inline-flex items-center gap-1.5 rounded-full border border-[#7657D9]/35 bg-[#7657D9]/12 px-3 py-1 text-[11px] font-medium text-[#8E72F5]">
+        <span className="inline-flex items-center gap-1.5 rounded-full border border-[#0284C7]/35 bg-[#0284C7]/12 px-3 py-1 text-[11px] font-medium text-[#0369A1]">
           Focus Room · Distraction-Free Sanctuary
         </span>
         <h1 className="mt-3 text-2xl font-semibold text-[var(--text-primary)]">
@@ -138,7 +138,7 @@ export function FocusModePage() {
               cx="112"
               cy="112"
               r={r}
-              stroke="url(#neural-focus-grad)"
+              stroke="var(--accent-primary)"
               strokeWidth="10"
               strokeLinecap="round"
               fill="none"
@@ -146,12 +146,6 @@ export function FocusModePage() {
               strokeDashoffset={hasTimer ? dashOffset : 0}
               style={{ transition: 'stroke-dashoffset 0.5s ease' }}
             />
-            <defs>
-              <linearGradient id="neural-focus-grad" x1="0%" y1="0%" x2="100%" y2="100%">
-                <stop offset="0%" stopColor="#7657D9" />
-                <stop offset="100%" stopColor="#7397E8" />
-              </linearGradient>
-            </defs>
           </svg>
           <div className="absolute inset-0 flex flex-col items-center justify-center">
             <div className="font-mono-timer text-4xl font-semibold tracking-tight text-[var(--text-primary)] sm:text-5xl">
@@ -185,14 +179,14 @@ export function FocusModePage() {
             {activeTimer.status === 'expired' ? (
               <button
                 onClick={() => setExpiredModalOpen(true)}
-                className="rounded-full bg-gradient-to-r from-[#7657D9] to-[#7397E8] px-5 py-2.5 text-sm font-semibold text-white hover:brightness-110"
+                className="rounded-full bg-[#0284C7] hover:bg-[#0369A1] px-5 py-2.5 text-sm font-semibold text-white hover:bg-[#0369A1]"
               >
                 Open Completion / Extension Prompt
               </button>
             ) : (
               <button
                 onClick={toggleTimerPause}
-                className="flex items-center gap-2 rounded-full bg-gradient-to-r from-[#7657D9] to-[#7397E8] px-6 py-2.5 text-sm font-semibold text-white hover:brightness-110"
+                className="flex items-center gap-2 rounded-full bg-[#0284C7] hover:bg-[#0369A1] px-6 py-2.5 text-sm font-semibold text-white hover:bg-[#0369A1]"
               >
                 {activeTimer.status === 'running' ? (
                   <>
@@ -219,14 +213,14 @@ export function FocusModePage() {
               <button
                 type="button"
                 onClick={() => setCustomDuration(settings?.pomodoroFocusMinutes ?? 25)}
-                className="rounded-full border border-[#7657D9]/40 bg-[#7657D9]/15 px-3.5 py-1.5 text-xs font-medium text-[#8E72F5]"
+                className="rounded-full border border-[#0284C7]/40 bg-[#0284C7]/15 px-3.5 py-1.5 text-xs font-medium text-[#0369A1]"
               >
                 Pomodoro ({settings?.pomodoroFocusMinutes ?? 25}m)
               </button>
               <button
                 type="button"
                 onClick={() => setCustomDuration(settings?.pomodoroShortBreakMinutes ?? 5)}
-                className="inline-flex items-center gap-1 rounded-full border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3.5 py-1.5 text-xs font-medium text-[var(--text-secondary)] hover:border-[#7397E8]"
+                className="inline-flex items-center gap-1 rounded-full border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3.5 py-1.5 text-xs font-medium text-[var(--text-secondary)] hover:border-[#0284C7]"
               >
                 <Coffee className="h-3.5 w-3.5" /> Short Break (
                 {settings?.pomodoroShortBreakMinutes ?? 5}m)
@@ -234,7 +228,7 @@ export function FocusModePage() {
               <button
                 type="button"
                 onClick={() => setCustomDuration(settings?.pomodoroLongBreakMinutes ?? 15)}
-                className="inline-flex items-center gap-1 rounded-full border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3.5 py-1.5 text-xs font-medium text-[var(--text-secondary)] hover:border-[#7397E8]"
+                className="inline-flex items-center gap-1 rounded-full border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3.5 py-1.5 text-xs font-medium text-[var(--text-secondary)] hover:border-[#0284C7]"
               >
                 <RotateCcw className="h-3.5 w-3.5" /> Long Break (
                 {settings?.pomodoroLongBreakMinutes ?? 15}m)
@@ -277,13 +271,13 @@ export function FocusModePage() {
             <div className="flex flex-wrap justify-center gap-3">
               <button
                 onClick={() => void handleStartFocusTimer('topic')}
-                className="flex items-center gap-2 rounded-full bg-gradient-to-r from-[#7657D9] to-[#7397E8] px-6 py-2.5 text-xs font-semibold text-white hover:brightness-110"
+                className="flex items-center gap-2 rounded-full bg-[#0284C7] hover:bg-[#0369A1] px-6 py-2.5 text-xs font-semibold text-white hover:bg-[#0369A1]"
               >
                 <Play className="h-4 w-4" /> Start {customDuration}m Session
               </button>
               <button
                 onClick={() => void handleStartFocusTimer('pomodoro')}
-                className="rounded-full border border-[#7397E8]/40 bg-[#7397E8]/15 px-5 py-2.5 text-xs font-semibold text-[#7397E8] hover:bg-[#7397E8]/25"
+                className="rounded-full border border-[#0284C7]/40 bg-[#0284C7]/15 px-5 py-2.5 text-xs font-semibold text-[#0284C7] hover:bg-[#0284C7]/25"
               >
                 Start Pomodoro
               </button>
@@ -296,7 +290,7 @@ export function FocusModePage() {
       <Card className="w-full p-5">
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div className="flex items-start gap-3">
-            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-[#7397E8]/35 bg-[#7397E8]/12 text-[#7397E8]">
+            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-[#0284C7]/35 bg-[#0284C7]/12 text-[#0284C7]">
               <Headphones className="h-5 w-5" />
             </div>
             <div>
@@ -318,8 +312,8 @@ export function FocusModePage() {
               onClick={toggleAudio}
               className={`flex items-center gap-1.5 rounded-full px-4 py-2 text-xs font-semibold transition ${
                 audioPlaying
-                  ? 'border border-[#7657D9]/45 bg-[#7657D9]/20 text-[var(--text-primary)]'
-                  : 'border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:border-[#7657D9]'
+                  ? 'border border-[#0284C7]/45 bg-[#0284C7]/20 text-[var(--text-primary)]'
+                  : 'border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:border-[#0284C7]'
               }`}
             >
               {audioPlaying ? <Pause className="h-3.5 w-3.5" /> : <Play className="h-3.5 w-3.5" />}
@@ -345,7 +339,7 @@ export function FocusModePage() {
               step={0.05}
               value={volume}
               onChange={(e) => handleVolumeChange(Number(e.target.value))}
-              className="w-24 accent-[#7657D9]"
+              className="w-24 accent-[#0284C7]"
               aria-label="45Hz audio volume"
             />
           </div>

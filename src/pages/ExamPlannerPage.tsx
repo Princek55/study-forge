@@ -79,7 +79,7 @@ export function ExamPlannerPage() {
             required
             value={subjectId}
             onChange={(e) => setSubjectId(e.target.value ? Number(e.target.value) : '')}
-            className="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-input)] px-3 py-2 text-xs text-white md:col-span-3"
+            className="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-input)] px-3 py-2 text-xs text-[var(--text-primary)] md:col-span-3"
           >
             <option value="">Select subject...</option>
             {subjects.map((s) => (
@@ -93,19 +93,19 @@ export function ExamPlannerPage() {
             value={examName}
             onChange={(e) => setExamName(e.target.value)}
             placeholder="Exam name (e.g., Midterm, Gate Mock 1)"
-            className="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-input)] px-3 py-2 text-xs text-white md:col-span-4"
+            className="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-input)] px-3 py-2 text-xs text-[var(--text-primary)] md:col-span-4"
           />
           <input
             required
             type="date"
             value={examDate}
             onChange={(e) => setExamDate(e.target.value)}
-            className="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-input)] px-3 py-2 text-xs text-white md:col-span-3"
+            className="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-input)] px-3 py-2 text-xs text-[var(--text-primary)] md:col-span-3"
           />
           <button
             type="submit"
             disabled={!subjectId}
-            className="flex items-center justify-center gap-1 rounded-lg bg-[#7657D9] px-3 py-2 text-xs font-semibold text-white hover:bg-[#6747CC] disabled:opacity-40 md:col-span-2"
+            className="flex items-center justify-center gap-1 rounded-lg bg-[#0284C7] px-3 py-2 text-xs font-semibold text-white hover:bg-[#0369A1] disabled:opacity-40 md:col-span-2"
           >
             <Plus className="h-4 w-4" /> Add Exam
           </button>
@@ -147,7 +147,7 @@ export function ExamPlannerPage() {
                         ? 'bg-[var(--bg-elevated)] text-[var(--text-muted)]'
                         : exam.daysRemaining <= 7
                         ? 'bg-rose-500/20 text-rose-300 border border-rose-500/35'
-                        : 'bg-[#7397E8]/15 text-[#7397E8] border border-[#7397E8]/30'
+                        : 'bg-[#0284C7]/15 text-[#0284C7] border border-[#0284C7]/30'
                     }`}
                   >
                     {exam.daysRemaining < 0
@@ -173,7 +173,7 @@ export function ExamPlannerPage() {
                   <span className="text-[var(--text-muted)]">
                     Preparation Readiness ({exam.completedTopicsCount}/{exam.totalTopicsCount} topics)
                   </span>
-                  <span className="font-semibold text-white tabular-nums">{exam.readinessPercent}%</span>
+                  <span className="font-semibold text-[var(--text-primary)] tabular-nums">{exam.readinessPercent}%</span>
                 </div>
                 <ProgressBar percent={exam.readinessPercent} color={exam.subjectColor} />
               </div>
@@ -191,7 +191,7 @@ export function ExamPlannerPage() {
               <div className="mt-4 flex justify-end">
                 <button
                   onClick={() => handleGeneratePrepPlan(exam)}
-                  className="flex items-center gap-1.5 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-3 py-1.5 text-xs font-medium text-[#8E72F5] hover:border-[#7657D9]"
+                  className="flex items-center gap-1.5 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-3 py-1.5 text-xs font-medium text-[#0369A1] hover:border-[#0284C7]"
                 >
                   <CalendarCheck className="h-3.5 w-3.5" /> Generate Pre-Exam Revision Plan
                 </button>
@@ -203,7 +203,7 @@ export function ExamPlannerPage() {
 
       {/* Pre-exam generated revision plan */}
       {prepPlan && (
-        <Card className="border-[#7657D9]/40">
+        <Card className="border-[#0284C7]/40">
           <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
             <div>
               <h3 className="text-sm font-semibold text-[var(--text-primary)]">
@@ -217,14 +217,14 @@ export function ExamPlannerPage() {
               {prepPlan.slots.length > 0 && (
                 <button
                   onClick={handleApplyPrepToPlanner}
-                  className="rounded-lg bg-[#7657D9] px-3 py-1.5 text-xs font-semibold text-white"
+                  className="rounded-lg bg-[#0284C7] px-3 py-1.5 text-xs font-semibold text-white"
                 >
                   Add Slots to Weekly Planner
                 </button>
               )}
               <button
                 onClick={() => setPrepPlan(null)}
-                className="rounded px-2 py-1 text-xs text-[var(--text-muted)] hover:text-white"
+                className="rounded px-2 py-1 text-xs text-[var(--text-muted)] hover:text-[var(--text-primary)]"
               >
                 Close
               </button>
@@ -241,8 +241,8 @@ export function ExamPlannerPage() {
                   className="flex items-center justify-between rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 py-2 text-xs"
                 >
                   <div>
-                    <span className="font-medium text-white">{slot.topicTitle}</span>
-                    <span className="ml-2 rounded bg-[var(--bg-elevated)] px-1.5 py-0.5 text-[10px] uppercase text-[#7397E8]">
+                    <span className="font-medium text-[var(--text-primary)]">{slot.topicTitle}</span>
+                    <span className="ml-2 rounded bg-[var(--bg-elevated)] px-1.5 py-0.5 text-[10px] uppercase text-[#0284C7]">
                       {slot.actionType}
                     </span>
                   </div>
@@ -270,12 +270,12 @@ export function ExamPlannerPage() {
               >
                 <div>
                   <div className="flex items-center gap-2">
-                    <span className="font-semibold text-white">{item.topic.title}</span>
+                    <span className="font-semibold text-[var(--text-primary)]">{item.topic.title}</span>
                     <PriorityBadge priority={item.topic.priority} />
                   </div>
                   <div className="mt-0.5 text-[11px] text-[var(--text-muted)]">{item.reason}</div>
                 </div>
-                <span className="rounded bg-[var(--bg-elevated)] px-2.5 py-1 font-mono text-[11px] text-[#8E72F5]">
+                <span className="rounded bg-[var(--bg-elevated)] px-2.5 py-1 font-mono text-[11px] text-[#0369A1]">
                   Score {item.urgencyScore}
                 </span>
               </div>

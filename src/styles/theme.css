@@ -4,67 +4,75 @@
 
 @layer base {
   :root,
-  html.dark {
-    color-scheme: dark;
-    --bg-canvas: #0b0d14;
-    --bg-sidebar: #111522;
-    --bg-card: #171c2b;
-    --bg-surface: #131726;
-    --bg-elevated: #1e2438;
-    --bg-input: #0e111b;
-    --border-subtle: #292f40;
-    --border-strong: #394159;
-    --accent-primary: #7657d9;
-    --accent-primary-hover: #6747cc;
-    --accent-secondary: #7397e8;
-    --text-primary: #f5f6fa;
-    --text-secondary: #cbd2e3;
-    --text-muted: #9299aa;
-    --text-faint: #6c7489;
-    --glass-bg: rgba(23, 28, 43, 0.72);
-    --glass-border: rgba(115, 151, 232, 0.14);
-    --card-shadow: 0 10px 30px -15px rgba(0, 0, 0, 0.55);
-    --orb-glow: rgba(118, 87, 217, 0.28);
-    --scroll-track: #0b0d14;
-    --scroll-thumb: #292f40;
-    --scroll-thumb-hover: #3b445e;
-  }
-
   html.light {
     color-scheme: light;
-    --bg-canvas: #f6f7fb;
+    --bg-canvas: #f4f9fe;
     --bg-sidebar: #ffffff;
     --bg-card: #ffffff;
-    --bg-surface: #f0f2f8;
-    --bg-elevated: #eaeef7;
-    --bg-input: #f8f9fc;
-    --border-subtle: #e7e9f0;
-    --border-strong: #cfd5e3;
-    --accent-primary: #7053d6;
-    --accent-primary-hover: #5e41c4;
-    --accent-secondary: #6085d8;
-    --text-primary: #191b25;
-    --text-secondary: #373d52;
-    --text-muted: #777f91;
-    --text-faint: #98a0b2;
-    --glass-bg: rgba(255, 255, 255, 0.82);
-    --glass-border: rgba(112, 83, 214, 0.14);
-    --card-shadow: 0 8px 26px -14px rgba(25, 27, 37, 0.12);
-    --orb-glow: rgba(112, 83, 214, 0.16);
-    --scroll-track: #f6f7fb;
-    --scroll-thumb: #d5d9e6;
-    --scroll-thumb-hover: #b4bcd0;
+    --bg-surface: #ecf5fd;
+    --bg-elevated: #e0effb;
+    --bg-input: #f8fbff;
+    --border-subtle: #d4e6f6;
+    --border-strong: #9ec8e8;
+    --accent-primary: #0284c7;
+    --accent-primary-hover: #0369a1;
+    --accent-secondary: #0ea5e9;
+    --accent-soft: #e0f2fe;
+    --accent-text: #0369a1;
+    --text-primary: #0f2338;
+    --text-secondary: #2a4560;
+    --text-muted: #516b85;
+    --text-faint: #6c859e;
+    --glass-bg: #ffffff;
+    --glass-border: #cde2f4;
+    --card-shadow: 0 2px 10px -2px rgba(2, 132, 199, 0.08), 0 1px 2px rgba(15, 35, 56, 0.04);
+    --card-shadow-hover: 0 8px 22px -6px rgba(2, 132, 199, 0.16), 0 2px 6px rgba(15, 35, 56, 0.05);
+    --orb-glow: rgba(14, 165, 233, 0.22);
+    --scroll-track: #f4f9fe;
+    --scroll-thumb: #bcd6eb;
+    --scroll-thumb-hover: #8bb9dc;
+  }
+
+  html.dark {
+    color-scheme: dark;
+    --bg-canvas: #0b1929;
+    --bg-sidebar: #0f2237;
+    --bg-card: #132a42;
+    --bg-surface: #0f2237;
+    --bg-elevated: #1a3754;
+    --bg-input: #0b1827;
+    --border-subtle: #1f3c5a;
+    --border-strong: #2d557d;
+    --accent-primary: #38bdf8;
+    --accent-primary-hover: #0ea5e9;
+    --accent-secondary: #0284c7;
+    --accent-soft: rgba(56, 189, 248, 0.15);
+    --accent-text: #7dd3fc;
+    --text-primary: #f0f7ff;
+    --text-secondary: #cbdced;
+    --text-muted: #8ea9c4;
+    --text-faint: #6e8aa6;
+    --glass-bg: #132a42;
+    --glass-border: #1f3c5a;
+    --card-shadow: 0 4px 16px -4px rgba(0, 0, 0, 0.45);
+    --card-shadow-hover: 0 10px 26px -6px rgba(0, 0, 0, 0.55);
+    --orb-glow: rgba(56, 189, 248, 0.25);
+    --scroll-track: #0b1929;
+    --scroll-thumb: #244566;
+    --scroll-thumb-hover: #315c87;
   }
 
   * {
     box-sizing: border-box;
     border-color: var(--border-subtle);
+    -webkit-tap-highlight-color: transparent;
   }
 
   html,
   body,
   #root {
     height: 100%;
+    height: 100dvh;
     margin: 0;
     padding: 0;
     background-color: var(--bg-canvas);
@@ -73,7 +81,21 @@
     overflow: hidden;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
-    transition: background-color 0.25s ease, color 0.25s ease;
+    transition: background-color 0.2s ease, color 0.2s ease;
+  }
+
+  main,
+  .overflow-y-auto {
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior-y: contain;
+  }
+
+  button,
+  a,
+  select,
+  input,
+  textarea {
+    touch-action: manipulation;
   }
 
   .tabular-nums {
@@ -86,42 +108,90 @@
   }
 }
 
-/* NEURAL atmospheric background */
+/* Clean solid sky-blue and white canvas (no gradients) */
 .neural-canvas-bg {
   background-color: var(--bg-canvas);
-  background-image:
-    radial-gradient(650px circle at 68% 12%, rgba(118, 87, 217, 0.11), transparent 65%),
-    radial-gradient(520px circle at 22% 86%, rgba(115, 151, 232, 0.08), transparent 65%);
 }
 
-html.light .neural-canvas-bg {
-  background-color: var(--bg-canvas);
-  background-image:
-    radial-gradient(680px circle at 72% 10%, rgba(112, 83, 214, 0.08), transparent 62%),
-    radial-gradient(520px circle at 18% 85%, rgba(96, 133, 216, 0.07), transparent 62%);
-}
-
-/* Premium glass cards */
+/* Crisp cards */
 .neural-card {
   background-color: var(--bg-card);
   border: 1px solid var(--border-subtle);
   box-shadow: var(--card-shadow);
-  transition: border-color 0.2s ease, transform 0.2s ease, background-color 0.25s ease;
+  transition: border-color 0.18s ease, box-shadow 0.2s ease, transform 0.18s ease,
+    background-color 0.2s ease;
+}
+
+.neural-card-interactive {
+  cursor: pointer;
+}
+
+.neural-card-interactive:hover {
+  border-color: var(--border-strong);
+  box-shadow: var(--card-shadow-hover);
+  transform: translateY(-2px);
+}
+
+.neural-card-interactive:active {
+  transform: translateY(0) scale(0.99);
 }
 
 .neural-glass {
-  background: var(--glass-bg);
+  background-color: var(--glass-bg);
   border: 1px solid var(--glass-border);
-  backdrop-filter: blur(18px);
-  -webkit-backdrop-filter: blur(18px);
   box-shadow: var(--card-shadow);
+  transition: border-color 0.18s ease, background-color 0.2s ease;
 }
 
+/* Consistent accessible solid buttons */
+.sf-btn-primary {
+  background-color: var(--accent-primary);
+  color: #ffffff;
+  font-weight: 600;
+  transition: background-color 0.16s ease, transform 0.14s ease, box-shadow 0.16s ease;
+}
+
+html.dark .sf-btn-primary {
+  color: #082f49;
+}
+
+.sf-btn-primary:hover:not(:disabled) {
+  background-color: var(--accent-primary-hover);
+  box-shadow: 0 4px 12px -2px rgba(2, 132, 199, 0.35);
+}
+
+.sf-btn-primary:active:not(:disabled) {
+  transform: scale(0.97);
+}
+
+.sf-btn-primary:disabled {
+  opacity: 0.48;
+  cursor: not-allowed;
+}
+
+.sf-btn-secondary {
+  background-color: var(--bg-surface);
+  color: var(--text-primary);
+  border: 1px solid var(--border-subtle);
+  font-weight: 500;
+  transition: border-color 0.16s ease, background-color 0.16s ease, transform 0.14s ease;
+}
+
+.sf-btn-secondary:hover:not(:disabled) {
+  border-color: var(--accent-primary);
+  background-color: var(--bg-elevated);
+}
+
+.sf-btn-secondary:active:not(:disabled) {
+  transform: scale(0.97);
+}
+
+/* Clean accessible inputs */
 .neural-input {
   background-color: var(--bg-input);
   border: 1px solid var(--border-subtle);
   color: var(--text-primary);
-  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+  transition: border-color 0.18s ease, box-shadow 0.18s ease, background-color 0.18s ease;
 }
 
 .neural-input::placeholder {
@@ -131,29 +201,26 @@ html.light .neural-canvas-bg {
 .neural-input:focus {
   outline: none;
   border-color: var(--accent-primary);
-  box-shadow: 0 0 0 3px rgba(118, 87, 217, 0.18);
+  box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.16);
 }
 
-/* Keyframe Animations */
+/* Keyframe Animations (GPU-friendly transform & opacity only) */
 @keyframes neural-float {
   0%,
   100% {
     transform: translateY(0px);
   }
   50% {
-    transform: translateY(-7px);
+    transform: translateY(-6px);
   }
 }
 
 @keyframes neural-orb-spin {
   0% {
-    transform: rotate(0deg) scale(1);
-  }
-  50% {
-    transform: rotate(180deg) scale(1.04);
+    transform: rotate(0deg);
   }
   100% {
-    transform: rotate(360deg) scale(1);
+    transform: rotate(360deg);
   }
 }
 
@@ -161,21 +228,21 @@ html.light .neural-canvas-bg {
   0%,
   100% {
     transform: scale(1);
-    opacity: 0.78;
+    opacity: 0.72;
   }
   50% {
-    transform: scale(1.08);
+    transform: scale(1.06);
     opacity: 1;
   }
 }
 
 @keyframes neural-orb-ripple {
   0% {
-    transform: scale(0.86);
-    opacity: 0.6;
+    transform: scale(0.9);
+    opacity: 0.55;
   }
   100% {
-    transform: scale(1.38);
+    transform: scale(1.32);
     opacity: 0;
   }
 }
@@ -193,7 +260,7 @@ html.light .neural-canvas-bg {
 @keyframes neural-bubble-in {
   0% {
     opacity: 0;
-    transform: translateY(6px) scale(0.94);
+    transform: translateY(6px) scale(0.95);
   }
   100% {
     opacity: 1;
@@ -204,11 +271,88 @@ html.light .neural-canvas-bg {
 @keyframes neural-fade-up {
   0% {
     opacity: 0;
-    transform: translateY(10px);
+    transform: translateY(8px);
   }
   100% {
     opacity: 1;
     transform: translateY(0);
+  }
+}
+
+@keyframes sf-backdrop-in {
+  0% {
+    opacity: 0;
+  }
+  100% {
+    opacity: 1;
+  }
+}
+
+@keyframes sf-modal-in {
+  0% {
+    opacity: 0;
+    transform: translateY(10px) scale(0.96);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes sf-drawer-in {
+  0% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(0);
+  }
+}
+
+@keyframes sf-chat-open {
+  0% {
+    opacity: 0;
+    transform: translate(20px, 28px) scale(0.86);
+    border-radius: 28px;
+  }
+  100% {
+    opacity: 1;
+    transform: translate(0, 0) scale(1);
+    border-radius: 0px;
+  }
+}
+
+@keyframes sf-chat-close {
+  0% {
+    opacity: 1;
+    transform: translate(0, 0) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(20px, 28px) scale(0.86);
+  }
+}
+
+@keyframes sf-menu-pop {
+  0% {
+    opacity: 0;
+    transform: translateY(-6px) scale(0.96);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes sf-dot-bounce {
+  0%,
+  80%,
+  100% {
+    transform: translateY(0);
+    opacity: 0.45;
+  }
+  40% {
+    transform: translateY(-4px);
+    opacity: 1;
   }
 }
 
@@ -217,35 +361,86 @@ html.light .neural-canvas-bg {
 }
 
 .animate-neural-orb-spin {
-  animation: neural-orb-spin 7s linear infinite;
+  animation: neural-orb-spin 10s linear infinite;
 }
 
 .animate-neural-orb-spin-fast {
-  animation: neural-orb-spin 2.4s linear infinite;
+  animation: neural-orb-spin 3s linear infinite;
 }
 
 .animate-neural-orb-pulse {
-  animation: neural-orb-pulse 2.6s ease-in-out infinite;
+  animation: neural-orb-pulse 2.4s ease-in-out infinite;
 }
 
 .animate-neural-bubble {
-  animation: neural-bubble-in 0.28s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: neural-bubble-in 0.24s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 .animate-neural-fade-up {
-  animation: neural-fade-up 0.35s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: neural-fade-up 0.28s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
+.sf-backdrop-in {
+  animation: sf-backdrop-in 0.2s ease-out both;
+}
+
+.sf-modal-in {
+  animation: sf-modal-in 0.22s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.sf-drawer-in {
+  animation: sf-drawer-in 0.24s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.sf-menu-pop {
+  transform-origin: top right;
+  animation: sf-menu-pop 0.16s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.sf-chat-open {
+  transform-origin: bottom right;
+  animation: sf-chat-open 0.28s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.sf-chat-close {
+  transform-origin: bottom right;
+  animation: sf-chat-close 0.2s cubic-bezier(0.4, 0, 1, 1) both;
+}
+
+.sf-typing-dot {
+  animation: sf-dot-bounce 1.2s ease-in-out infinite;
+}
+
+/* Touch-friendly subtle press feedback */
+.sf-press {
+  transition: transform 0.12s ease, background-color 0.16s ease, border-color 0.16s ease;
+}
+
+.sf-press:active:not(:disabled) {
+  transform: scale(0.97);
+}
+
+/* Respect device reduced-motion settings globally */
 @media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+
   .animate-neural-float,
   .animate-neural-orb-spin,
   .animate-neural-orb-spin-fast,
-  .animate-neural-orb-pulse {
-    animation: none;
+  .animate-neural-orb-pulse,
+  .sf-typing-dot {
+    animation: none !important;
   }
 }
 
-/* Custom Scrollbars */
+/* Clean scrollbars */
 ::-webkit-scrollbar {
   width: 7px;
   height: 7px;

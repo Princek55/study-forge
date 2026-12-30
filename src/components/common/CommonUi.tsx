@@ -8,13 +8,7 @@ export function Card({
   children: React.ReactNode;
   className?: string;
 }) {
-  return (
-    <div
-      className={`neural-card rounded-2xl p-5 ${className}`}
-    >
-      {children}
-    </div>
-  );
+  return <div className={`neural-card rounded-2xl p-5 ${className}`}>{children}</div>;
 }
 
 export function StatCard({
@@ -22,30 +16,35 @@ export function StatCard({
   value,
   sublabel,
   icon,
-  accent = 'purple',
+  accent = 'sky',
 }: {
   label: string;
   value: string | number;
   sublabel?: string;
   icon?: React.ReactNode;
-  accent?: 'purple' | 'blue' | 'emerald' | 'amber' | 'rose';
+  accent?: 'purple' | 'blue' | 'sky' | 'emerald' | 'amber' | 'rose';
 }) {
   const accentStyles: Record<string, string> = {
-    purple: 'text-[#8E72F5] bg-[#7657D9]/15 border-[#7657D9]/25',
-    blue: 'text-[#7397E8] bg-[#7397E8]/15 border-[#7397E8]/25',
-    emerald: 'text-emerald-500 bg-emerald-500/12 border-emerald-500/25',
-    amber: 'text-amber-500 bg-amber-500/12 border-amber-500/25',
-    rose: 'text-rose-500 bg-rose-500/12 border-rose-500/25',
+    purple:
+      'text-[var(--accent-text)] bg-[var(--accent-soft)] border-[var(--border-subtle)]',
+    blue: 'text-[var(--accent-text)] bg-[var(--accent-soft)] border-[var(--border-subtle)]',
+    sky: 'text-[var(--accent-text)] bg-[var(--accent-soft)] border-[var(--border-subtle)]',
+    emerald:
+      'text-emerald-700 bg-emerald-50 border-emerald-200 dark:text-emerald-300 dark:bg-emerald-500/15 dark:border-emerald-500/30',
+    amber:
+      'text-amber-700 bg-amber-50 border-amber-200 dark:text-amber-300 dark:bg-amber-500/15 dark:border-amber-500/30',
+    rose:
+      'text-rose-700 bg-rose-50 border-rose-200 dark:text-rose-300 dark:bg-rose-500/15 dark:border-rose-500/30',
   };
 
   return (
     <Card className="p-4 hover:border-[var(--border-strong)]">
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
-          <p className="text-[11px] font-medium tracking-wide text-[var(--text-muted)] uppercase">
+          <p className="text-[11px] font-semibold tracking-wide text-[var(--text-muted)] uppercase">
             {label}
           </p>
-          <p className="mt-1.5 text-2xl font-semibold tracking-tight text-[var(--text-primary)] tabular-nums">
+          <p className="mt-1.5 text-2xl font-bold tracking-tight text-[var(--text-primary)] tabular-nums">
             {value}
           </p>
           {sublabel && (
@@ -66,7 +65,7 @@ export function StatCard({
 
 export function ProgressBar({
   percent,
-  color = '#7657D9',
+  color = '#0284C7',
   heightClass = 'h-2',
 }: {
   percent: number;
@@ -88,10 +87,13 @@ export function ProgressBar({
 
 export function PriorityBadge({ priority }: { priority: TopicPriority }) {
   const map: Record<TopicPriority, string> = {
-    critical: 'bg-rose-500/15 text-rose-400 border-rose-500/30',
-    high: 'bg-amber-500/15 text-amber-400 border-amber-500/30',
-    medium: 'bg-[#7397E8]/15 text-[#7397E8] border-[#7397E8]/30',
-    low: 'bg-slate-500/15 text-[var(--text-muted)] border-slate-500/25',
+    critical:
+      'bg-rose-50 text-rose-700 border-rose-200 dark:bg-rose-500/15 dark:text-rose-300 dark:border-rose-500/30',
+    high:
+      'bg-amber-50 text-amber-800 border-amber-200 dark:bg-amber-500/15 dark:text-amber-300 dark:border-amber-500/30',
+    medium:
+      'bg-[var(--accent-soft)] text-[var(--accent-text)] border-[var(--border-subtle)]',
+    low: 'bg-[var(--bg-elevated)] text-[var(--text-secondary)] border-[var(--border-subtle)]',
   };
   return (
     <span
@@ -111,7 +113,7 @@ export function StatusBadge({
 }) {
   if (isOverdue && status !== 'completed') {
     return (
-      <span className="inline-flex items-center rounded-md border border-rose-500/35 bg-rose-500/15 px-2 py-0.5 text-[11px] font-medium text-rose-400">
+      <span className="inline-flex items-center rounded-md border border-rose-200 bg-rose-50 px-2 py-0.5 text-[11px] font-medium text-rose-700 dark:border-rose-500/35 dark:bg-rose-500/15 dark:text-rose-300">
         Overdue
       </span>
     );
@@ -119,15 +121,15 @@ export function StatusBadge({
   const map: Record<TopicStatus, { label: string; cls: string }> = {
     completed: {
       label: 'Completed',
-      cls: 'border-emerald-500/30 bg-emerald-500/15 text-emerald-400',
+      cls: 'border-emerald-200 bg-emerald-50 text-emerald-700 dark:border-emerald-500/30 dark:bg-emerald-500/15 dark:text-emerald-300',
     },
     in_progress: {
       label: 'In Progress',
-      cls: 'border-[#7657D9]/35 bg-[#7657D9]/15 text-[#8E72F5]',
+      cls: 'border-[var(--border-subtle)] bg-[var(--accent-soft)] text-[var(--accent-text)]',
     },
     pending: {
       label: 'Pending',
-      cls: 'border-[var(--border-subtle)] bg-[var(--bg-elevated)] text-[var(--text-muted)]',
+      cls: 'border-[var(--border-subtle)] bg-[var(--bg-elevated)] text-[var(--text-secondary)]',
     },
   };
   const info = map[status];
@@ -153,7 +155,7 @@ export function EmptyState({
 }) {
   return (
     <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-[var(--border-strong)] bg-[var(--bg-surface)] px-6 py-12 text-center">
-      <div className="mb-3 flex h-11 w-11 items-center justify-center rounded-xl bg-[#7657D9]/15 text-[#8E72F5]">
+      <div className="mb-3 flex h-11 w-11 items-center justify-center rounded-xl bg-[var(--accent-soft)] text-[var(--accent-text)]">
         {icon}
       </div>
       <h3 className="text-sm font-semibold text-[var(--text-primary)]">{title}</h3>
@@ -172,7 +174,7 @@ export function SimpleMarkdown({ content }: { content: string }) {
         if (!trimmed) return <div key={i} className="h-1.5" />;
         if (trimmed.startsWith('### ')) {
           return (
-            <h4 key={i} className="pt-2 text-sm font-semibold text-[#8E72F5]">
+            <h4 key={i} className="pt-2 text-sm font-semibold text-[var(--accent-text)]">
               {trimmed.slice(4)}
             </h4>
           );
@@ -194,7 +196,7 @@ export function SimpleMarkdown({ content }: { content: string }) {
         if (trimmed.startsWith('- ') || trimmed.startsWith('* ')) {
           return (
             <div key={i} className="flex gap-2 pl-2">
-              <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-[#7657D9]" />
+              <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-[var(--accent-primary)]" />
               <span>{renderInlineBold(trimmed.slice(2))}</span>
             </div>
           );
@@ -219,7 +221,7 @@ function renderInlineBold(text: string): React.ReactNode {
       return (
         <code
           key={idx}
-          className="rounded bg-[var(--bg-elevated)] px-1.5 py-0.5 font-mono text-xs text-[#7397E8]"
+          className="rounded bg-[var(--bg-elevated)] px-1.5 py-0.5 font-mono text-xs text-[var(--accent-text)]"
         >
           {part.slice(1, -1)}
         </code>

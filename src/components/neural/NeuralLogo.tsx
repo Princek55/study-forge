@@ -14,35 +14,15 @@ export function NeuralLogoMark({
       className={`shrink-0 ${className}`}
       aria-label="STUDYFORGE Logo"
     >
-      <defs>
-        <linearGradient id="neural-n-a" x1="6" y1="40" x2="26" y2="6" gradientUnits="userSpaceOnUse">
-          <stop offset="0%" stopColor="#7657D9" />
-          <stop offset="55%" stopColor="#8E72F5" />
-          <stop offset="100%" stopColor="#7397E8" />
-        </linearGradient>
-        <linearGradient id="neural-n-b" x1="18" y1="8" x2="42" y2="40" gradientUnits="userSpaceOnUse">
-          <stop offset="0%" stopColor="#7397E8" />
-          <stop offset="50%" stopColor="#6B8EF0" />
-          <stop offset="100%" stopColor="#7657D9" />
-        </linearGradient>
-        <filter id="neural-glow" x="-25%" y="-25%" width="150%" height="150%">
-          <feGaussianBlur stdDeviation="2.5" result="blur" />
-          <feMerge>
-            <feMergeNode in="blur" />
-            <feMergeNode in="SourceGraphic" />
-          </feMerge>
-        </filter>
-      </defs>
-      <g filter="url(#neural-glow)">
-        <path
-          d="M11 38V14.5C11 11.4624 13.4624 9 16.5 9C18.3522 9 20.0802 9.93216 21.0977 11.4796L28.5 22.73L22.5 31.5L16.5 21.8V38C16.5 39.6569 15.1569 41 13.5 41C12.1193 41 11 39.6569 11 38Z"
-          fill="url(#neural-n-a)"
-        />
-        <path
-          d="M37 10V33.5C37 36.5376 34.5376 39 31.5 39C29.6478 39 27.9198 38.0678 26.9023 36.5204L17.6 22.3C16.5 20.6 17.1 18.2 18.8 17.2C20.5 16.2 22.6 16.7 23.7 18.3L31.5 30.2V10C31.5 8.34315 32.8431 7 34.5 7C35.8807 7 37 8.34315 37 10Z"
-          fill="url(#neural-n-b)"
-        />
-      </g>
+      <rect x="2" y="2" width="44" height="44" rx="12" fill="#0284C7" />
+      <path
+        d="M14 35V16.5C14 14.567 15.567 13 17.5 13C18.67 13 19.76 13.59 20.41 14.56L28.5 26.8L23.5 31.2L18.5 23.6V35C18.5 36.24 17.49 37.25 16.25 37.25C15.01 37.25 14 36.24 14 35Z"
+        fill="#FFFFFF"
+      />
+      <path
+        d="M34 13V31.5C34 33.433 32.433 35 30.5 35C29.33 35 28.24 34.41 27.59 33.44L19.5 21.2L24.5 16.8L29.5 24.4V13C29.5 11.76 30.51 10.75 31.75 10.75C32.99 10.75 34 11.76 34 13Z"
+        fill="#BAE6FD"
+      />
     </svg>
   );
 }
@@ -63,15 +43,10 @@ export function RexifyLogoMark({
       className={`shrink-0 ${className}`}
       aria-label="Rexify Studio Logo"
     >
-      <defs>
-        <linearGradient id="rexify-grad" x1="4" y1="36" x2="36" y2="4" gradientUnits="userSpaceOnUse">
-          <stop offset="0%" stopColor="#7657D9" />
-          <stop offset="100%" stopColor="#7397E8" />
-        </linearGradient>
-      </defs>
+      <rect x="2" y="2" width="36" height="36" rx="10" fill="#E0F2FE" />
       <path
-        d="M9 33L14.5 9H25.2C29.8 9 32.8 11.7 32.8 16C32.8 20.1 30.1 22.8 25.8 23.6L30.8 33H24.6L20.1 24.2H16.6L14.7 33H9ZM17.7 19.3H23.7C25.8 19.3 27 18.1 27 16.3C27 14.7 25.9 13.8 23.9 13.8H18.9L17.7 19.3Z"
-        fill="url(#rexify-grad)"
+        d="M11 30L15.4 10H24.6C28.4 10 30.9 12.2 30.9 15.8C30.9 19.2 28.7 21.4 25.1 22.1L29.2 30H24L20.3 22.6H17.4L15.8 30H11ZM18.2 18.6H23.2C25 18.6 26 17.6 26 16.1C26 14.8 25.1 14 23.4 14H19.3L18.2 18.6Z"
+        fill="#0284C7"
       />
     </svg>
   );

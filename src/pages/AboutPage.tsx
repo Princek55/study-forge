@@ -20,7 +20,7 @@ const SKILL_GROUPS = [
   {
     title: 'Programming Languages',
     icon: Code2,
-    accent: 'text-[#8E72F5] bg-[#7657D9]/15',
+    accent: 'text-[#0369A1] bg-[#0284C7]/15',
     items: [
       { name: 'C', label: 'Core fundamentals' },
       { name: 'C++', label: 'Problem solving' },
@@ -30,7 +30,7 @@ const SKILL_GROUPS = [
   {
     title: 'AI & Machine Learning',
     icon: Brain,
-    accent: 'text-[#7397E8] bg-[#7397E8]/15',
+    accent: 'text-[#0284C7] bg-[#0284C7]/15',
     items: [
       { name: 'AI/ML fundamentals', label: 'Learning' },
       { name: 'Large Language Models (LLMs)', label: 'Exploring' },
@@ -127,17 +127,17 @@ export function AboutPage() {
       <section className="neural-card space-y-6 rounded-3xl p-6 sm:p-8">
         <div className="flex flex-wrap items-start justify-between gap-5">
           <div className="space-y-2">
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-[#7657D9]/35 bg-[#7657D9]/12 px-3 py-1 text-[11px] font-semibold text-[#8E72F5]">
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-[#0284C7]/35 bg-[#0284C7]/12 px-3 py-1 text-[11px] font-semibold text-[#0369A1]">
               <Server className="h-3.5 w-3.5" /> About Me
             </span>
             <h2 className="text-2xl font-bold tracking-tight text-[var(--text-primary)]">
               {NEURAL_CONFIG.author.name}
             </h2>
             <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs font-medium text-[var(--text-secondary)]">
-              <span className="text-[#8E72F5]">{NEURAL_CONFIG.author.companyRoleLabel}</span>
+              <span className="text-[#0369A1]">{NEURAL_CONFIG.author.companyRoleLabel}</span>
               <span className="text-[var(--text-faint)]">•</span>
               <span className="inline-flex items-center gap-1">
-                <GraduationCap className="h-3.5 w-3.5 text-[#7397E8]" />
+                <GraduationCap className="h-3.5 w-3.5 text-[#0284C7]" />
                 {NEURAL_CONFIG.author.education}
               </span>
             </div>
@@ -150,7 +150,7 @@ export function AboutPage() {
             href={NEURAL_CONFIG.author.githubUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-[#7657D9] to-[#7397E8] px-5 py-2.5 text-xs font-semibold text-white shadow-lg transition hover:brightness-110"
+            className="inline-flex items-center gap-2 rounded-full bg-[#0284C7] hover:bg-[#0369A1] px-5 py-2.5 text-xs font-semibold text-white shadow-lg transition hover:bg-[#0369A1]"
           >
             <Github className="h-4 w-4" />
             View My GitHub <ArrowRight className="h-3.5 w-3.5" />
@@ -174,7 +174,7 @@ export function AboutPage() {
               href={NEURAL_CONFIG.author.githubUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-1 font-medium text-[#7397E8] hover:underline"
+              className="inline-flex items-center gap-1 font-medium text-[#0284C7] hover:underline"
             >
               {NEURAL_CONFIG.author.githubHandle}
               <ExternalLink className="h-3 w-3" />
@@ -233,7 +233,7 @@ export function AboutPage() {
                 key={interest}
                 className="inline-flex items-center gap-1.5 rounded-full border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3.5 py-1.5 text-xs font-medium text-[var(--text-secondary)]"
               >
-                <Cpu className="h-3 w-3 text-[#7397E8]" />
+                <Cpu className="h-3 w-3 text-[#0284C7]" />
                 {interest}
               </span>
             ))}
@@ -243,7 +243,7 @@ export function AboutPage() {
         {/* Projects & Experiments */}
         <div className="space-y-3">
           <div className="flex items-center gap-2">
-            <FolderGit2 className="h-4 w-4 text-[#8E72F5]" />
+            <FolderGit2 className="h-4 w-4 text-[#0369A1]" />
             <h3 className="text-sm font-semibold text-[var(--text-primary)]">
               Projects &amp; Experiments
             </h3>
@@ -252,9 +252,9 @@ export function AboutPage() {
             {PROJECTS.map((proj) => (
               <div
                 key={proj.title}
-                className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4 transition hover:border-[#7657D9]/40"
+                className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4 transition hover:border-[#0284C7]/40"
               >
-                <span className="inline-block rounded-full bg-[#7657D9]/15 px-2.5 py-0.5 text-[10px] font-semibold text-[#8E72F5]">
+                <span className="inline-block rounded-full bg-[#0284C7]/15 px-2.5 py-0.5 text-[10px] font-semibold text-[#0369A1]">
                   {proj.tag}
                 </span>
                 <h4 className="mt-2 text-xs font-semibold text-[var(--text-primary)]">
@@ -271,14 +271,6 @@ export function AboutPage() {
 
       {/* SECTION 2: ABOUT REXIFY STUDIO (Completely Separate Company Profile) */}
       <section className="neural-glass relative overflow-hidden rounded-3xl p-6 sm:p-8">
-        <div
-          className="pointer-events-none absolute inset-0 opacity-35"
-          style={{
-            background:
-              'radial-gradient(600px circle at 90% 10%, rgba(118,87,217,0.22), transparent 60%), radial-gradient(450px circle at 10% 90%, rgba(115,151,232,0.18), transparent 62%)',
-          }}
-        />
-
         <div className="relative z-10 space-y-6">
           <div className="flex flex-wrap items-start justify-between gap-5">
             <div className="flex items-start gap-4">
@@ -286,7 +278,7 @@ export function AboutPage() {
                 <RexifyLogoMark size={34} />
               </div>
               <div>
-                <span className="inline-flex items-center gap-1.5 rounded-full border border-[#7397E8]/35 bg-[#7397E8]/12 px-3 py-0.5 text-[10.5px] font-semibold text-[#7397E8]">
+                <span className="inline-flex items-center gap-1.5 rounded-full border border-[#0284C7]/35 bg-[#0284C7]/12 px-3 py-0.5 text-[10.5px] font-semibold text-[#0284C7]">
                   <Sparkles className="h-3 w-3" /> Company Profile
                 </span>
                 <h2 className="mt-1.5 text-2xl font-bold tracking-wide text-[var(--text-primary)] uppercase">
@@ -302,7 +294,7 @@ export function AboutPage() {
             <button
               type="button"
               onClick={openRexifyMoreUrl}
-              className="inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-[#7657D9] to-[#7397E8] px-5 py-2.5 text-xs font-semibold text-white shadow-lg transition hover:brightness-110"
+              className="inline-flex items-center gap-2 rounded-full bg-[#0284C7] hover:bg-[#0369A1] px-5 py-2.5 text-xs font-semibold text-white shadow-lg transition hover:bg-[#0369A1]"
             >
               More About Rexify <ArrowRight className="h-3.5 w-3.5" />
             </button>
@@ -347,11 +339,11 @@ export function AboutPage() {
               </div>
             </div>
 
-            <div className="rounded-xl border border-[#7657D9]/35 bg-[#7657D9]/12 px-4 py-2 text-right">
+            <div className="rounded-xl border border-[#0284C7]/35 bg-[#0284C7]/12 px-4 py-2 text-right">
               <div className="text-[10px] font-semibold tracking-wider text-[var(--text-muted)] uppercase">
                 My Role
               </div>
-              <div className="text-xs font-semibold text-[#8E72F5]">
+              <div className="text-xs font-semibold text-[#0369A1]">
                 {NEURAL_CONFIG.author.role}
               </div>
             </div>

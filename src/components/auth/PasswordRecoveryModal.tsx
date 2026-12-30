@@ -44,17 +44,18 @@ export function PasswordRecoveryModal() {
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4 backdrop-blur-xs">
-      <div className="w-full max-w-md rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-6 shadow-2xl">
+    <div className="sf-backdrop-in fixed inset-0 z-50 flex items-center justify-center bg-slate-900/45 p-4 backdrop-blur-[2px]">
+      <div className="neural-card sf-modal-in w-full max-w-md rounded-2xl p-6 shadow-2xl">
         <div className="flex items-center justify-between border-b border-[var(--border-subtle)] pb-3">
           <div className="flex items-center gap-2">
-            <KeyRound className="h-4 w-4 text-[#8E72F5]" />
+            <KeyRound className="h-4 w-4 text-[var(--accent-primary)]" />
             <h2 className="text-sm font-semibold text-[var(--text-primary)]">Set New Password</h2>
           </div>
           <button
             type="button"
             onClick={() => setPasswordRecoveryOpen(false)}
-            className="rounded-lg p-1 text-[var(--text-muted)] hover:bg-[var(--bg-elevated)] hover:text-white"
+            aria-label="Close password modal"
+            className="rounded-lg p-1.5 text-[var(--text-muted)] hover:bg-[var(--bg-elevated)] hover:text-[var(--text-primary)]"
           >
             <X className="h-4 w-4" />
           </button>
@@ -62,44 +63,48 @@ export function PasswordRecoveryModal() {
 
         <form onSubmit={handleSubmit} className="mt-4 space-y-3.5">
           {errorMsg && (
-            <div className="rounded-lg border border-rose-500/35 bg-rose-500/10 px-3 py-2 text-xs text-rose-200">
+            <div className="rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-xs text-rose-800 dark:border-rose-500/35 dark:bg-rose-500/12 dark:text-rose-200">
               {errorMsg}
             </div>
           )}
 
           <div>
-            <label className="block text-xs text-[var(--text-secondary)]">New Password</label>
+            <label className="block text-xs font-medium text-[var(--text-secondary)]">
+              New Password
+            </label>
             <input
               type="password"
               required
               value={newPassword}
               onChange={(e) => setNewPassword(e.target.value)}
               placeholder="Minimum 8 characters"
-              className="mt-1 w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-input)] px-3 py-2.5 text-xs text-white focus:border-[#7657D9] focus:outline-none"
+              className="neural-input mt-1 min-h-[42px] w-full rounded-xl px-3 py-2 text-xs"
             />
           </div>
 
           <div>
-            <label className="block text-xs text-[var(--text-secondary)]">Confirm New Password</label>
+            <label className="block text-xs font-medium text-[var(--text-secondary)]">
+              Confirm New Password
+            </label>
             <input
               type="password"
               required
               value={confirmPassword}
               onChange={(e) => setConfirmPassword(e.target.value)}
               placeholder="Re-enter password"
-              className="mt-1 w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-input)] px-3 py-2.5 text-xs text-white focus:border-[#7657D9] focus:outline-none"
+              className="neural-input mt-1 min-h-[42px] w-full rounded-xl px-3 py-2 text-xs"
             />
           </div>
 
           <div className="flex items-center justify-between pt-2">
             <span className="flex items-center gap-1.5 text-[11px] text-[var(--text-muted)]">
-              <ShieldCheck className="h-3.5 w-3.5 text-emerald-400" />
+              <ShieldCheck className="h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400" />
               Encrypted session
             </span>
             <button
               type="submit"
               disabled={saving}
-              className="rounded-xl bg-[#7657D9] px-4 py-2 text-xs font-semibold text-white hover:bg-[#6747CC] disabled:opacity-50"
+              className="sf-btn-primary min-h-[40px] rounded-xl px-4 py-2 text-xs"
             >
               {saving ? 'Updating...' : 'Update Password'}
             </button>

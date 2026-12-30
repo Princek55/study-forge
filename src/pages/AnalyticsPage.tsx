@@ -8,10 +8,10 @@ import { useAppStore } from '@/stores/useAppStore';
 
 const HEATMAP_COLORS: Record<HeatmapDay['level'], string> = {
   0: 'bg-[var(--bg-elevated)] border-[var(--border-subtle)]',
-  1: 'bg-[#7657D9]/25 border-[#7657D9]/35',
-  2: 'bg-[#7657D9]/50 border-[#7657D9]/60',
-  3: 'bg-[#7657D9]/80 border-[#8E72F5]',
-  4: 'bg-[#7397E8] border-[#9BB6F3]',
+  1: 'bg-[#0284C7]/25 border-[#0284C7]/35',
+  2: 'bg-[#0284C7]/50 border-[#0284C7]/60',
+  3: 'bg-[#0284C7]/80 border-[#0369A1]',
+  4: 'bg-[#0284C7] border-[#0284C7]',
 };
 
 export function AnalyticsPage() {
@@ -84,7 +84,7 @@ export function AnalyticsPage() {
         <button
           disabled={generatingReport}
           onClick={handleGenerateWeeklyReport}
-          className="flex items-center gap-1.5 rounded-full bg-gradient-to-r from-[#7657D9] to-[#7397E8] px-4 py-2 text-xs font-semibold text-white hover:brightness-110 disabled:opacity-50"
+          className="flex items-center gap-1.5 rounded-full bg-[#0284C7] hover:bg-[#0369A1] px-4 py-2 text-xs font-semibold text-white hover:bg-[#0369A1] disabled:opacity-50"
         >
           <Sparkles className="h-4 w-4" />
           {generatingReport ? 'Generating Report...' : 'Generate Weekly Report'}
@@ -146,7 +146,7 @@ export function AnalyticsPage() {
                       title={`${day.date}: ${day.studyMinutes}m studied, ${day.topicsCompleted} topics, ${day.revisionsCompleted} revisions`}
                       className={`h-3.5 w-3.5 rounded-xs border transition hover:scale-125 ${
                         HEATMAP_COLORS[day.level]
-                      } ${selectedDay?.date === day.date ? 'ring-1 ring-[#7657D9]' : ''}`}
+                      } ${selectedDay?.date === day.date ? 'ring-1 ring-[#0284C7]' : ''}`}
                     />
                   ))}
                 </div>
@@ -187,7 +187,7 @@ export function AnalyticsPage() {
                         <span className="truncate text-[var(--text-primary)]">
                           {s.topicTitle ?? s.sessionType.replace('_', ' ')}
                         </span>
-                        <span className="shrink-0 text-[#7397E8] tabular-nums">
+                        <span className="shrink-0 text-[#0284C7] tabular-nums">
                           {Math.max(1, Math.round(s.durationSeconds / 60))}m
                         </span>
                       </div>
@@ -236,7 +236,7 @@ export function AnalyticsPage() {
                     color: 'var(--text-primary)',
                   }}
                 />
-                <Bar dataKey="hours" name="Study Hours" fill="#7657D9" radius={[6, 6, 0, 0]} />
+                <Bar dataKey="hours" name="Study Hours" fill="#0284C7" radius={[6, 6, 0, 0]} />
               </BarChart>
             </ResponsiveContainer>
           </div>
@@ -258,7 +258,7 @@ export function AnalyticsPage() {
                       {sub.completedTopics}/{sub.totalTopics} ({sub.progressPercent}%)
                     </span>
                   </div>
-                  <ProgressBar percent={sub.progressPercent} color={sub.color || '#7657D9'} />
+                  <ProgressBar percent={sub.progressPercent} color={sub.color || '#0284C7'} />
                 </div>
               ))}
             </div>
@@ -290,13 +290,13 @@ export function AnalyticsPage() {
                   </span>
                 </div>
                 <div className="flex gap-2 text-xs tabular-nums">
-                  <span className="rounded-md bg-[var(--bg-surface)] px-2 py-0.5 text-[#7397E8]">
+                  <span className="rounded-md bg-[var(--bg-surface)] px-2 py-0.5 text-[#0284C7]">
                     {formatMinutesReadable(rep.metrics.totalStudyMinutes)}
                   </span>
                   <span className="rounded-md bg-[var(--bg-surface)] px-2 py-0.5 text-emerald-400">
                     Rev {rep.metrics.revisionCompletionRate}%
                   </span>
-                  <span className="rounded-md bg-[var(--bg-surface)] px-2 py-0.5 text-[#8E72F5]">
+                  <span className="rounded-md bg-[var(--bg-surface)] px-2 py-0.5 text-[#0369A1]">
                     Quiz {rep.metrics.quizAccuracyPercent}%
                   </span>
                 </div>
@@ -306,7 +306,7 @@ export function AnalyticsPage() {
 
               {rep.nextWeekTargets.length > 0 && (
                 <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-3">
-                  <div className="mb-1.5 text-xs font-semibold text-[#8E72F5]">
+                  <div className="mb-1.5 text-xs font-semibold text-[#0369A1]">
                     Next Week Realistic Targets
                   </div>
                   <ul className="list-inside list-disc space-y-1 text-xs text-[var(--text-secondary)]">

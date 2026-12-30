@@ -8,8 +8,8 @@ import {
   ChevronLeft,
   ChevronRight,
   Clock,
+  Coffee,
   ExternalLink,
-  Heart,
   Link2,
   Mic,
   MicOff,
@@ -18,6 +18,7 @@ import {
   Sparkles,
   Square,
   Trophy,
+  WifiOff,
 } from 'lucide-react';
 import {
   Area,
@@ -54,9 +55,12 @@ function formatTodayDisplay(): string {
   });
 }
 
-function getMonthGrid(year: number, monthIndex: number): Array<{ dateStr: string; day: number; inMonth: boolean }> {
+function getMonthGrid(
+  year: number,
+  monthIndex: number
+): Array<{ dateStr: string; day: number; inMonth: boolean }> {
   const firstDay = new Date(year, monthIndex, 1);
-  const startWeekday = firstDay.getDay(); // 0=Sun
+  const startWeekday = firstDay.getDay();
   const daysInMonth = new Date(year, monthIndex + 1, 0).getDate();
   const prevMonthDays = new Date(year, monthIndex, 0).getDate();
 
@@ -98,7 +102,9 @@ export function DashboardPage() {
     authUser,
     activeTimer,
     settings,
+    isOnline,
     setSection,
+    setChatOpen,
     setActiveTimer,
     setRevisionBadges,
     bumpDataVersion,
@@ -121,13 +127,11 @@ export function DashboardPage() {
   const [summary, setSummary] = useState<DashboardSummary | null>(null);
   const [loading, setLoading] = useState(true);
 
-  // Mini Calendar month nav state
   const now = new Date();
   const [calYear, setCalYear] = useState(now.getFullYear());
   const [calMonth, setCalMonth] = useState(now.getMonth());
   const todayStr = toLocalDateString();
 
-  // Quick AI Tutor state
   const [aiQuery, setAiQuery] = useState('');
   const [aiBusy, setAiBusy] = useState(false);
   const [aiReply, setAiReply] = useState<string | null>(null);
@@ -138,6 +142,10 @@ export function DashboardPage() {
   ) => {
     const trimmed = text.trim();
     if (!trimmed || aiBusy) return;
+    if (!isOnline) {
+      pushToast('info', 'AI responses require an internet connection.');
+      return;
+    }
     setAiBusy(true);
     setAiReply(null);
     setAiOrbState('thinking');
@@ -154,7 +162,10 @@ export function DashboardPage() {
       setMemojiState('encouraging', 'Here you go!');
       bumpDataVersion();
       if (voiceAutoSpeak) {
-        voice.speak(res.assistantMessage.content);
+        const spoken = voice.speak(res.assistantMessage.content);
+        if (!spoken.ok && spoken.error) {
+          pushToast('info', spoken.error);
+        }
       } else {
         window.setTimeout(() => {
           setAiOrbState('idle');
@@ -282,7 +293,7 @@ export function DashboardPage() {
             )
           )
         )
-      : todayGoalPercent || 20;
+      : todayGoalPercent || 12;
 
   const ringRadius = 38;
   const ringCirc = 2 * Math.PI * ringRadius;
@@ -295,38 +306,37 @@ export function DashboardPage() {
 
   const bubbleMessage =
     memojiBubble ??
-    (summary.overdueRevisionsCount > 0
+    (!isOnline
+      ? 'Offline mode active!'
+      : summary.overdueRevisionsCount > 0
       ? `${summary.overdueRevisionsCount} revision${summary.overdueRevisionsCount > 1 ? 's' : ''} ready!`
       : summary.currentStreak > 0
       ? `${summary.currentStreak}-day streak! Keep going.`
       : 'Ready to learn today?');
 
   return (
-    <div className="animate-neural-fade-up space-y-5 pb-4">
-      {/* Main Top Section: Left (Greeting + KPIs + AI Tutor) + Center (Memoji) + Right (Calendar) */}
+    <div className="space-y-5 pb-4">
+      {/* Main Top Section */}
       <div className="grid grid-cols-1 gap-5 xl:grid-cols-12">
-        {/* Left & Center area (8 cols on xl) */}
         <div className="flex flex-col justify-between gap-5 xl:col-span-8">
           <div className="grid grid-cols-1 items-center gap-5 lg:grid-cols-12">
-            {/* Greeting + 4 KPI Cards */}
+            {/* Greeting + KPI Cards */}
             <div className="space-y-4 lg:col-span-7">
               <div>
-                <h1 className="text-2xl font-semibold tracking-tight text-[var(--text-primary)] sm:text-[28px]">
-                  {getGreetingPrefix()}, {displayName}.{' '}
-                  <span className="inline-block text-amber-400">✦</span>
+                <h1 className="text-2xl font-bold tracking-tight text-[var(--text-primary)] sm:text-[28px]">
+                  {getGreetingPrefix()}, {displayName}.
                 </h1>
                 <p className="mt-1 text-xs text-[var(--text-muted)]">
                   Your next breakthrough starts here. · {formatTodayDisplay()}
                 </p>
               </div>
 
-              {/* 4 Real-Data KPI Cards */}
               <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-                <div className="neural-card rounded-2xl p-3.5 hover:border-[#7657D9]/40">
-                  <div className="mb-2.5 flex h-8 w-8 items-center justify-center rounded-xl bg-[#7657D9]/18 text-[#8E72F5]">
+                <div className="neural-card rounded-2xl p-3.5 hover:border-[var(--border-strong)]">
+                  <div className="mb-2.5 flex h-8 w-8 items-center justify-center rounded-xl bg-[var(--accent-soft)] text-[var(--accent-primary)]">
                     <Clock className="h-4 w-4" />
                   </div>
-                  <div className="text-lg font-semibold tracking-tight text-[var(--text-primary)] tabular-nums">
+                  <div className="text-lg font-bold tracking-tight text-[var(--text-primary)] tabular-nums">
                     {formatMinutesReadable(summary.totalStudyMinutesAllTime)}
                   </div>
                   <div className="mt-0.5 text-[10.5px] text-[var(--text-muted)]">
@@ -334,11 +344,11 @@ export function DashboardPage() {
                   </div>
                 </div>
 
-                <div className="neural-card rounded-2xl p-3.5 hover:border-[#7397E8]/40">
-                  <div className="mb-2.5 flex h-8 w-8 items-center justify-center rounded-xl bg-[#7397E8]/18 text-[#7397E8]">
+                <div className="neural-card rounded-2xl p-3.5 hover:border-[var(--border-strong)]">
+                  <div className="mb-2.5 flex h-8 w-8 items-center justify-center rounded-xl bg-[var(--accent-soft)] text-[var(--accent-primary)]">
                     <BookOpen className="h-4 w-4" />
                   </div>
-                  <div className="text-lg font-semibold tracking-tight text-[var(--text-primary)] tabular-nums">
+                  <div className="text-lg font-bold tracking-tight text-[var(--text-primary)] tabular-nums">
                     {String(summary.subjectProgress.length).padStart(2, '0')}
                   </div>
                   <div className="mt-0.5 text-[10.5px] text-[var(--text-muted)]">
@@ -346,11 +356,11 @@ export function DashboardPage() {
                   </div>
                 </div>
 
-                <div className="neural-card rounded-2xl p-3.5 hover:border-emerald-500/40">
-                  <div className="mb-2.5 flex h-8 w-8 items-center justify-center rounded-xl bg-emerald-500/15 text-emerald-400">
+                <div className="neural-card rounded-2xl p-3.5 hover:border-[var(--border-strong)]">
+                  <div className="mb-2.5 flex h-8 w-8 items-center justify-center rounded-xl bg-emerald-50 text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-300">
                     <CheckCircle2 className="h-4 w-4" />
                   </div>
-                  <div className="text-lg font-semibold tracking-tight text-[var(--text-primary)] tabular-nums">
+                  <div className="text-lg font-bold tracking-tight text-[var(--text-primary)] tabular-nums">
                     {String(summary.completedTopicsCount).padStart(2, '0')}
                   </div>
                   <div className="mt-0.5 text-[10.5px] text-[var(--text-muted)]">
@@ -358,17 +368,17 @@ export function DashboardPage() {
                   </div>
                 </div>
 
-                <div className="neural-card rounded-2xl p-3.5 hover:border-[#7657D9]/40">
-                  <div className="mb-2.5 flex h-8 w-8 items-center justify-center rounded-xl bg-[#7657D9]/18 text-[#A78BFA]">
+                <div className="neural-card rounded-2xl p-3.5 hover:border-[var(--border-strong)]">
+                  <div className="mb-2.5 flex h-8 w-8 items-center justify-center rounded-xl bg-[var(--accent-soft)] text-[var(--accent-primary)]">
                     <Trophy className="h-4 w-4" />
                   </div>
-                  <div className="text-lg font-semibold tracking-tight text-[var(--text-primary)] tabular-nums">
+                  <div className="text-lg font-bold tracking-tight text-[var(--text-primary)] tabular-nums">
                     {todayGoalPercent}%
                   </div>
                   <div className="mt-0.5 text-[10.5px] text-[var(--text-muted)]">Daily Goal</div>
-                  <div className="mt-1.5 h-1 w-full overflow-hidden rounded-full bg-[var(--bg-elevated)]">
+                  <div className="mt-1.5 h-1.5 w-full overflow-hidden rounded-full bg-[var(--bg-elevated)]">
                     <div
-                      className="h-full rounded-full bg-gradient-to-r from-[#7657D9] to-[#7397E8] transition-all duration-500"
+                      className="h-full rounded-full bg-[var(--accent-primary)] transition-all duration-500"
                       style={{ width: `${todayGoalPercent}%` }}
                     />
                   </div>
@@ -376,38 +386,35 @@ export function DashboardPage() {
               </div>
             </div>
 
-            {/* Center Floating Memoji AI Companion (HEAD ONLY) */}
+            {/* Center Companion Avatar */}
             <div className="flex flex-col items-center justify-center py-2 lg:col-span-5">
               <NeuralMemoji
                 gender={memojiGender}
                 expression={memojiExpression}
                 orbState={aiOrbState}
-                size={186}
+                size={172}
                 bubble={bubbleMessage}
               />
 
-              {/* Voice + Companion Controls */}
               <div className="mt-2 flex items-center gap-2">
                 <button
                   type="button"
                   onClick={() => {
-                    if (voice.isListening) {
-                      voice.stopListening();
-                    } else {
-                      voice.startListening();
-                    }
+                    if (voice.isListening) voice.stopListening();
+                    else voice.startListening();
                   }}
                   title={
                     voice.isRecognitionSupported
                       ? voice.isListening
                         ? 'Stop listening'
                         : 'Talk to STUDYFORGE'
-                      : 'Voice input not supported in this browser'
+                      : 'Voice input not supported on this device'
                   }
-                  className={`flex h-9 w-9 items-center justify-center rounded-full border transition ${
+                  aria-label={voice.isListening ? 'Stop listening' : 'Voice input'}
+                  className={`flex h-10 w-10 items-center justify-center rounded-full border transition ${
                     voice.isListening
-                      ? 'border-[#7397E8] bg-[#7397E8]/25 text-white shadow-[0_0_18px_rgba(115,151,232,0.55)]'
-                      : 'border-[var(--border-subtle)] bg-[var(--bg-card)] text-[var(--text-secondary)] hover:border-[#7657D9] hover:text-[#8E72F5]'
+                      ? 'border-[var(--accent-primary)] bg-[var(--accent-primary)] text-white'
+                      : 'border-[var(--border-subtle)] bg-[var(--bg-card)] text-[var(--text-secondary)] hover:border-[var(--accent-primary)] hover:text-[var(--accent-text)]'
                   }`}
                 >
                   {voice.isListening ? (
@@ -421,30 +428,38 @@ export function DashboardPage() {
                   <button
                     type="button"
                     onClick={voice.stopSpeaking}
-                    className="flex items-center gap-1.5 rounded-full border border-rose-500/35 bg-rose-500/15 px-3 py-1.5 text-[11px] font-medium text-rose-400"
+                    className="flex h-10 items-center gap-1.5 rounded-full border border-rose-200 bg-rose-50 px-3 text-[11px] font-semibold text-rose-700 dark:border-rose-500/35 dark:bg-rose-500/15 dark:text-rose-300"
                   >
                     <Square className="h-3 w-3" /> Stop
                   </button>
                 ) : (
                   <button
                     type="button"
-                    onClick={() => setSection('ai')}
-                    className="flex h-9 items-center gap-2 rounded-full border border-[var(--border-subtle)] bg-[var(--bg-card)] px-3 text-[11px] font-medium text-[var(--text-muted)] transition hover:border-[#7657D9]/50 hover:text-[var(--text-primary)]"
-                    title="Open Voice AI Tutor"
+                    onClick={() => setChatOpen(true)}
+                    className="sf-btn-secondary flex h-10 items-center gap-2 rounded-full px-3 text-[11px]"
+                    title="Open Full-Screen Chatbot"
                   >
-                    <NeuralVoiceBars active={aiOrbState === 'listening' || aiOrbState === 'speaking' || aiOrbState === 'thinking'} />
+                    <NeuralVoiceBars
+                      active={
+                        aiOrbState === 'listening' ||
+                        aiOrbState === 'speaking' ||
+                        aiOrbState === 'thinking'
+                      }
+                    />
+                    <span>Chat</span>
                   </button>
                 )}
 
                 <div className="flex rounded-full border border-[var(--border-subtle)] bg-[var(--bg-card)] p-0.5 text-[10.5px]">
-                  {(['male', 'female'] as const).map((g) => (
+                  {(['female', 'male'] as const).map((g) => (
                     <button
                       key={g}
                       type="button"
                       onClick={() => setMemojiGender(g)}
-                      className={`rounded-full px-2 py-1 font-medium capitalize transition ${
+                      title={`${g === 'female' ? 'Female' : 'Male'} voice`}
+                      className={`min-h-[32px] rounded-full px-2.5 py-1 font-semibold transition ${
                         memojiGender === g
-                          ? 'bg-[#7657D9] text-white'
+                          ? 'bg-[var(--accent-primary)] text-white dark:text-[#082f49]'
                           : 'text-[var(--text-muted)] hover:text-[var(--text-primary)]'
                       }`}
                     >
@@ -453,10 +468,13 @@ export function DashboardPage() {
                   ))}
                 </div>
               </div>
+
               {(voice.interimTranscript || voice.voiceError) && (
                 <p
-                  className={`mt-1.5 max-w-[220px] truncate text-center text-[11px] ${
-                    voice.voiceError ? 'text-rose-400' : 'text-[#7397E8]'
+                  className={`mt-1.5 max-w-[240px] truncate text-center text-[11px] ${
+                    voice.voiceError
+                      ? 'text-rose-600 dark:text-rose-400'
+                      : 'text-[var(--accent-text)]'
                   }`}
                 >
                   {voice.voiceError ?? voice.interimTranscript}
@@ -465,55 +483,58 @@ export function DashboardPage() {
             </div>
           </div>
 
-          {/* AI Tutor Interactive Bar */}
-          <div className="neural-glass relative overflow-hidden rounded-2xl p-5">
-            <div
-              className="pointer-events-none absolute inset-0 opacity-40"
-              style={{
-                background:
-                  'radial-gradient(500px circle at 12% 20%, rgba(118,87,217,0.22), transparent 60%), radial-gradient(400px circle at 88% 80%, rgba(115,151,232,0.18), transparent 62%)',
-              }}
-            />
-
-            <div className="relative z-10 space-y-3.5">
-              <div className="flex items-center justify-between">
+          {/* Quick AI Assistant Bar */}
+          <div className="neural-card rounded-2xl p-5">
+            <div className="space-y-3.5">
+              <div className="flex flex-wrap items-center justify-between gap-2">
                 <div className="flex items-center gap-2.5">
-                  <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-[#7657D9]/30 to-[#7397E8]/25 text-[#8E72F5]">
+                  <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-[var(--accent-soft)] text-[var(--accent-primary)]">
                     <Sparkles className="h-4.5 w-4.5" />
                   </div>
                   <div>
-                    <h2 className="text-sm font-semibold text-[var(--text-primary)]">AI Tutor</h2>
-                    <p className="text-[11px] text-[var(--text-muted)]">Ask. Learn. Grow.</p>
+                    <h2 className="text-sm font-semibold text-[var(--text-primary)]">
+                      Quick AI Assistant
+                    </h2>
+                    <p className="text-[11px] text-[var(--text-muted)]">
+                      {isOnline ? 'Ask. Learn. Grow.' : 'Offline — AI responses require internet'}
+                    </p>
                   </div>
                 </div>
                 <button
                   type="button"
-                  onClick={() => setSection('ai')}
-                  className="inline-flex items-center gap-1 text-[11px] font-medium text-[#7397E8] hover:underline"
+                  onClick={() => setChatOpen(true)}
+                  className="inline-flex items-center gap-1 text-xs font-semibold text-[var(--accent-text)] hover:underline"
                 >
-                  Full Tutor <ArrowRight className="h-3 w-3" />
+                  Open Full Chat <ArrowRight className="h-3.5 w-3.5" />
                 </button>
               </div>
+
+              {!isOnline && (
+                <div className="flex items-center gap-2 rounded-xl border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-900 dark:border-amber-500/30 dark:bg-amber-500/12 dark:text-amber-200">
+                  <WifiOff className="h-3.5 w-3.5 shrink-0" />
+                  <span>You can still open chat history via the floating bubble anytime.</span>
+                </div>
+              )}
 
               <form
                 onSubmit={(e) => {
                   e.preventDefault();
                   void handleAskNeural(aiQuery, 'chat');
                 }}
-                className="flex items-center gap-2 rounded-full border border-[var(--border-subtle)] bg-[var(--bg-input)]/90 py-1.5 pr-1.5 pl-4 transition focus-within:border-[#7657D9]"
+                className="flex items-center gap-2 rounded-full border border-[var(--border-subtle)] bg-[var(--bg-input)] py-1.5 pr-1.5 pl-4 transition focus-within:border-[var(--accent-primary)] focus-within:ring-2 focus-within:ring-[#0284C7]/15"
               >
                 <NeuralVoiceBars active={aiBusy || voice.isListening} />
                 <input
                   value={aiQuery}
                   onChange={(e) => setAiQuery(e.target.value)}
-                  placeholder="Ask STUDYFORGE anything..."
-                  className="w-full bg-transparent text-xs text-[var(--text-primary)] placeholder-[var(--text-muted)] focus:outline-none sm:text-sm"
+                  placeholder={isOnline ? 'Ask STUDYFORGE anything...' : 'Offline — connect to ask AI'}
+                  className="min-h-[34px] w-full bg-transparent text-xs text-[var(--text-primary)] placeholder-[var(--text-muted)] focus:outline-none sm:text-sm"
                 />
                 <button
                   type="submit"
-                  disabled={aiBusy || !aiQuery.trim()}
+                  disabled={aiBusy || !aiQuery.trim() || !isOnline}
                   aria-label="Send message to AI Tutor"
-                  className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-gradient-to-r from-[#7657D9] to-[#7397E8] text-white transition hover:brightness-110 disabled:opacity-45"
+                  className="sf-btn-primary flex h-9 w-9 shrink-0 items-center justify-center rounded-full"
                 >
                   <ArrowUp className="h-4 w-4" />
                 </button>
@@ -553,9 +574,9 @@ export function DashboardPage() {
                   <button
                     key={chip.label}
                     type="button"
-                    disabled={aiBusy}
+                    disabled={aiBusy || (chip.label !== 'Create a quiz' && !isOnline)}
                     onClick={chip.action}
-                    className="rounded-full border border-[var(--border-subtle)] bg-[var(--bg-surface)]/80 px-3 py-1 text-[11px] font-medium text-[var(--text-secondary)] transition hover:border-[#7657D9]/55 hover:text-[var(--text-primary)] disabled:opacity-50"
+                    className="sf-btn-secondary min-h-[34px] rounded-full px-3 py-1 text-[11px] disabled:opacity-50"
                   >
                     {chip.label}
                   </button>
@@ -563,7 +584,7 @@ export function DashboardPage() {
               </div>
 
               {aiReply && (
-                <div className="max-h-40 overflow-y-auto rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-3 text-xs">
+                <div className="sf-modal-in max-h-40 overflow-y-auto rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-3 text-xs">
                   <SimpleMarkdown content={aiReply} />
                 </div>
               )}
@@ -571,17 +592,17 @@ export function DashboardPage() {
           </div>
         </div>
 
-        {/* Right Column: Interactive Mini Calendar Card (4 cols on xl) */}
+        {/* Right Column: Mini Calendar */}
         <div className="neural-card flex flex-col rounded-2xl p-4 xl:col-span-4">
           <div className="mb-3 flex items-center justify-between">
             <div className="flex items-center gap-2">
-              <CalendarIcon className="h-4 w-4 text-[#8E72F5]" />
+              <CalendarIcon className="h-4 w-4 text-[var(--accent-primary)]" />
               <h2 className="text-sm font-semibold text-[var(--text-primary)]">Calendar</h2>
             </div>
             <button
               type="button"
               onClick={() => setSection('calendar')}
-              className="inline-flex items-center gap-1 text-[11px] font-medium text-[#7397E8] hover:underline"
+              className="inline-flex items-center gap-1 text-[11px] font-semibold text-[var(--accent-text)] hover:underline"
             >
               View all <ArrowRight className="h-3 w-3" />
             </button>
@@ -591,7 +612,7 @@ export function DashboardPage() {
             <button
               type="button"
               onClick={() => handleShiftMonth(-1)}
-              className="rounded-lg p-1 text-[var(--text-muted)] hover:bg-[var(--bg-elevated)] hover:text-[var(--text-primary)]"
+              className="rounded-lg p-1.5 text-[var(--text-muted)] hover:bg-[var(--bg-elevated)] hover:text-[var(--text-primary)]"
               aria-label="Previous month"
             >
               <ChevronLeft className="h-4 w-4" />
@@ -600,14 +621,14 @@ export function DashboardPage() {
             <button
               type="button"
               onClick={() => handleShiftMonth(1)}
-              className="rounded-lg p-1 text-[var(--text-muted)] hover:bg-[var(--bg-elevated)] hover:text-[var(--text-primary)]"
+              className="rounded-lg p-1.5 text-[var(--text-muted)] hover:bg-[var(--bg-elevated)] hover:text-[var(--text-primary)]"
               aria-label="Next month"
             >
               <ChevronRight className="h-4 w-4" />
             </button>
           </div>
 
-          <div className="grid grid-cols-7 gap-y-1 text-center text-[10px] font-medium text-[var(--text-muted)]">
+          <div className="grid grid-cols-7 gap-y-1 text-center text-[10px] font-semibold text-[var(--text-muted)]">
             {['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].map((d) => (
               <div key={d} className="py-1">
                 {d}
@@ -624,9 +645,9 @@ export function DashboardPage() {
                   key={cell.dateStr}
                   type="button"
                   onClick={() => setSection('calendar')}
-                  className={`relative mx-auto flex h-7 w-7 items-center justify-center rounded-full transition ${
+                  className={`relative mx-auto flex h-8 w-8 items-center justify-center rounded-full transition ${
                     isToday
-                      ? 'bg-[#7657D9] font-semibold text-white shadow-[0_0_12px_rgba(118,87,217,0.6)]'
+                      ? 'bg-[var(--accent-primary)] font-bold text-white dark:text-[#082f49]'
                       : cell.inMonth
                       ? 'text-[var(--text-primary)] hover:bg-[var(--bg-elevated)]'
                       : 'text-[var(--text-faint)] opacity-60'
@@ -634,19 +655,18 @@ export function DashboardPage() {
                 >
                   {cell.day}
                   {hasEvent && !isToday && (
-                    <span className="absolute bottom-0.5 h-1 w-1 rounded-full bg-[#7397E8]" />
+                    <span className="absolute bottom-0.5 h-1.5 w-1.5 rounded-full bg-[var(--accent-primary)]" />
                   )}
                 </button>
               );
             })}
           </div>
 
-          {/* Upcoming event highlight */}
           <div className="mt-auto space-y-2.5 pt-4">
             {nextUpcomingEvent ? (
               <div className="flex items-center justify-between gap-2 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 py-2.5">
                 <div className="flex min-w-0 items-center gap-2.5">
-                  <span className="h-2.5 w-2.5 shrink-0 rounded-full bg-[#7657D9]" />
+                  <span className="h-2.5 w-2.5 shrink-0 rounded-full bg-[var(--accent-primary)]" />
                   <div className="min-w-0">
                     <div className="truncate text-xs font-medium text-[var(--text-primary)]">
                       {nextUpcomingEvent.title}
@@ -661,7 +681,7 @@ export function DashboardPage() {
                   <button
                     type="button"
                     onClick={() => openSafeExternalUrl(nextUpcomingEvent.url!)}
-                    className="flex shrink-0 items-center gap-1 rounded-lg bg-[#7657D9]/20 px-2 py-1 text-[10.5px] font-medium text-[#8E72F5] hover:bg-[#7657D9]/30"
+                    className="sf-btn-secondary flex shrink-0 items-center gap-1 rounded-lg px-2 py-1 text-[10.5px] font-semibold text-[var(--accent-text)]"
                     title="Open event link"
                   >
                     <ExternalLink className="h-3 w-3" /> Open
@@ -673,7 +693,7 @@ export function DashboardPage() {
             ) : summary.upcomingExams.length > 0 ? (
               <div className="flex items-center justify-between gap-2 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 py-2.5">
                 <div className="flex min-w-0 items-center gap-2.5">
-                  <span className="h-2.5 w-2.5 shrink-0 rounded-full bg-[#7397E8]" />
+                  <span className="h-2.5 w-2.5 shrink-0 rounded-full bg-[var(--accent-primary)]" />
                   <div className="min-w-0">
                     <div className="truncate text-xs font-medium text-[var(--text-primary)]">
                       {summary.upcomingExams[0].examName}
@@ -694,7 +714,7 @@ export function DashboardPage() {
             <button
               type="button"
               onClick={() => setSection('calendar')}
-              className="flex w-full items-center justify-center gap-1.5 rounded-full bg-gradient-to-r from-[#7657D9] to-[#7397E8] px-4 py-2 text-xs font-semibold text-white transition hover:brightness-110"
+              className="sf-btn-primary flex min-h-[42px] w-full items-center justify-center gap-1.5 rounded-full px-4 py-2 text-xs"
             >
               <Plus className="h-3.5 w-3.5" /> Add Event
             </button>
@@ -706,13 +726,13 @@ export function DashboardPage() {
       <section className="space-y-3">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
-            <BookOpen className="h-4 w-4 text-[#8E72F5]" />
+            <BookOpen className="h-4 w-4 text-[var(--accent-primary)]" />
             <h2 className="text-sm font-semibold text-[var(--text-primary)]">Continue Learning</h2>
           </div>
           <button
             type="button"
             onClick={() => setSection('subjects')}
-            className="inline-flex items-center gap-1 text-xs font-medium text-[#7397E8] hover:underline"
+            className="inline-flex items-center gap-1 text-xs font-semibold text-[var(--accent-text)] hover:underline"
           >
             View all <ArrowRight className="h-3.5 w-3.5" />
           </button>
@@ -721,17 +741,18 @@ export function DashboardPage() {
         {summary.subjectProgress.length === 0 ? (
           <div className="neural-card flex flex-wrap items-center justify-between gap-4 rounded-2xl p-5">
             <div>
-              <p className="text-sm font-medium text-[var(--text-primary)]">
+              <p className="text-sm font-semibold text-[var(--text-primary)]">
                 No courses enrolled yet
               </p>
               <p className="mt-0.5 text-xs text-[var(--text-muted)]">
-                Create your first subject in My Learning to track chapters, progress, and spaced repetition.
+                Create your first subject in My Learning to track chapters, progress, and spaced
+                repetition.
               </p>
             </div>
             <button
               type="button"
               onClick={() => setSection('subjects')}
-              className="rounded-full bg-[#7657D9] px-4 py-2 text-xs font-semibold text-white hover:bg-[#6747CC]"
+              className="sf-btn-primary min-h-[40px] rounded-full px-4 py-2 text-xs"
             >
               + Add Course
             </button>
@@ -747,14 +768,12 @@ export function DashboardPage() {
                 onKeyDown={(e) => {
                   if (e.key === 'Enter' || e.key === ' ') setSection('subjects', sub.id);
                 }}
-                className="neural-card group flex cursor-pointer items-center justify-between gap-3 rounded-2xl p-4 hover:border-[#7657D9]/45"
+                className="neural-card neural-card-interactive group flex items-center justify-between gap-3 rounded-2xl p-4"
               >
                 <div className="flex min-w-0 flex-1 items-center gap-3.5">
                   <div
                     className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl text-sm font-bold text-white"
-                    style={{
-                      background: `linear-gradient(135deg, ${sub.color || '#7657D9'}, #7397E8)`,
-                    }}
+                    style={{ backgroundColor: sub.color || '#0284C7' }}
                   >
                     {sub.name.slice(0, 2).toUpperCase()}
                   </div>
@@ -770,13 +789,13 @@ export function DashboardPage() {
                         className="h-full rounded-full transition-all duration-500"
                         style={{
                           width: `${sub.progressPercent}%`,
-                          background: `linear-gradient(90deg, ${sub.color || '#7657D9'}, #7397E8)`,
+                          backgroundColor: sub.color || '#0284C7',
                         }}
                       />
                     </div>
                   </div>
                 </div>
-                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[var(--bg-elevated)] text-[var(--text-secondary)] transition group-hover:bg-[#7657D9] group-hover:text-white">
+                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[var(--accent-soft)] text-[var(--accent-primary)] transition group-hover:bg-[var(--accent-primary)] group-hover:text-white">
                   <Play className="h-3.5 w-3.5 translate-x-[1px]" />
                 </span>
               </div>
@@ -785,7 +804,7 @@ export function DashboardPage() {
         )}
       </section>
 
-      {/* Bottom Bento Row: Focus Room + Your Progress + About Rexify + Support Our Work */}
+      {/* Bottom Bento Row */}
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
         {/* Focus Room */}
         <div className="neural-card flex flex-col justify-between rounded-2xl p-5 lg:col-span-4">
@@ -794,7 +813,7 @@ export function DashboardPage() {
             <button
               type="button"
               onClick={() => setSection('focus')}
-              className="text-[11px] font-medium text-[#7397E8] hover:underline"
+              className="text-[11px] font-semibold text-[var(--accent-text)] hover:underline"
             >
               Open
             </button>
@@ -815,7 +834,7 @@ export function DashboardPage() {
                   cx="48"
                   cy="48"
                   r={ringRadius}
-                  stroke="url(#focus-ring-grad)"
+                  stroke="var(--accent-primary)"
                   strokeWidth="7"
                   strokeLinecap="round"
                   fill="none"
@@ -823,15 +842,9 @@ export function DashboardPage() {
                   strokeDashoffset={ringOffset}
                   style={{ transition: 'stroke-dashoffset 0.5s ease' }}
                 />
-                <defs>
-                  <linearGradient id="focus-ring-grad" x1="0%" y1="0%" x2="100%" y2="100%">
-                    <stop offset="0%" stopColor="#7657D9" />
-                    <stop offset="100%" stopColor="#7397E8" />
-                  </linearGradient>
-                </defs>
               </svg>
               <div className="absolute inset-0 flex flex-col items-center justify-center">
-                <span className="font-mono-timer text-sm font-semibold text-[var(--text-primary)]">
+                <span className="font-mono-timer text-sm font-bold text-[var(--text-primary)]">
                   {focusClock}
                 </span>
               </div>
@@ -846,7 +859,7 @@ export function DashboardPage() {
               <button
                 type="button"
                 onClick={() => void handleQuickStartFocus()}
-                className="rounded-full bg-gradient-to-r from-[#7657D9] to-[#7397E8] px-4 py-2 text-xs font-semibold text-white transition hover:brightness-110"
+                className="sf-btn-primary min-h-[40px] rounded-full px-4 py-2 text-xs"
               >
                 {hasRunningTimer ? 'Open Timer' : 'Start Focus'}
               </button>
@@ -861,7 +874,7 @@ export function DashboardPage() {
             <button
               type="button"
               onClick={() => setSection('analytics')}
-              className="inline-flex items-center gap-1 text-[11px] font-medium text-[#7397E8] hover:underline"
+              className="inline-flex items-center gap-1 text-[11px] font-semibold text-[var(--accent-text)] hover:underline"
             >
               View details <ArrowRight className="h-3 w-3" />
             </button>
@@ -869,12 +882,6 @@ export function DashboardPage() {
           <div className="h-28 w-full">
             <ResponsiveContainer width="100%" height="100%">
               <AreaChart data={summary.weeklyProgress}>
-                <defs>
-                  <linearGradient id="neural-area" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="0%" stopColor="#7657D9" stopOpacity={0.42} />
-                    <stop offset="100%" stopColor="#7397E8" stopOpacity={0.02} />
-                  </linearGradient>
-                </defs>
                 <XAxis
                   dataKey="label"
                   stroke="var(--text-muted)"
@@ -896,10 +903,11 @@ export function DashboardPage() {
                   type="monotone"
                   dataKey="studyMinutes"
                   name="Minutes"
-                  stroke="#8E72F5"
+                  stroke="#0284C7"
                   strokeWidth={2.2}
-                  fill="url(#neural-area)"
-                  dot={{ r: 3, fill: '#7397E8', strokeWidth: 0 }}
+                  fill="#E0F2FE"
+                  fillOpacity={0.7}
+                  dot={{ r: 3, fill: '#0284C7', strokeWidth: 0 }}
                 />
               </AreaChart>
             </ResponsiveContainer>
@@ -922,31 +930,31 @@ export function DashboardPage() {
           <button
             type="button"
             onClick={() => setSection('about')}
-            className="mt-3 inline-flex w-fit items-center gap-1 rounded-full border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 py-1.5 text-[11px] font-medium text-[var(--text-primary)] transition hover:border-[#7657D9]"
+            className="sf-btn-secondary mt-3 inline-flex min-h-[36px] w-fit items-center gap-1 rounded-full px-3 py-1.5 text-[11px]"
           >
             Learn More <ArrowRight className="h-3 w-3" />
           </button>
         </div>
 
-        {/* Support Our Work */}
+        {/* Buy Me a Coffee */}
         <div className="neural-card flex flex-col items-center justify-between rounded-2xl p-4 text-center lg:col-span-2">
-          <div className="flex h-10 w-10 items-center justify-center rounded-full bg-[#7657D9]/18 text-[#8E72F5]">
-            <Heart className="h-5 w-5 fill-[#8E72F5]" />
+          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[var(--accent-soft)] text-[var(--accent-primary)]">
+            <Coffee className="h-5 w-5" />
           </div>
           <div className="my-2">
             <div className="text-xs font-semibold text-[var(--text-primary)]">
-              Support Our Work
+              Buy Me a Coffee
             </div>
             <p className="mt-0.5 text-[10.5px] text-[var(--text-muted)]">
-              Help us keep building smarter learning tools.
+              Help keep STUDYFORGE growing.
             </p>
           </div>
           <button
             type="button"
             onClick={() => setSection('donate')}
-            className="inline-flex w-full items-center justify-center gap-1.5 rounded-full bg-gradient-to-r from-[#7657D9] to-[#7397E8] px-3 py-1.5 text-[11px] font-semibold text-white transition hover:brightness-110"
+            className="sf-btn-primary inline-flex min-h-[38px] w-full items-center justify-center gap-1.5 rounded-full px-3 py-1.5 text-[11px]"
           >
-            Donate <Heart className="h-3 w-3 fill-pink-200 text-pink-100" />
+            <Coffee className="h-3.5 w-3.5" /> Buy Coffee
           </button>
         </div>
       </div>
